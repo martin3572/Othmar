@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b0d12;
+  --color-slate-deep: #121722;
+  --color-panel: #161c28;
+  --color-panel-light: #1d2533;
+  --color-line: #2a3444;
+  --color-bronze: #a9793f;
+  --color-rust: #9a4a32;
+  --color-valkor: #6aa8d8;
+  --color-morvath: #8f6bb5;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(106, 168, 216, 0.08), transparent 32rem),
+    radial-gradient(circle at 82% 10%, rgba(143, 107, 181, 0.09), transparent 30rem),
+    var(--color-ink);
+  color: #d9dee7;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line/80 bg-panel/80 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-bronze px-5 py-2.5 text-sm font-semibold tracking-wide text-ink transition-colors hover:bg-[#c08f50] focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-line bg-panel-light px-5 py-2.5 text-sm font-semibold tracking-wide text-slate-100 transition-colors hover:border-bronze/70 hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-ink/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-bronze focus:outline-none;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider;
+  }
+}

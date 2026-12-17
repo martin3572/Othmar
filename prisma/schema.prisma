@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  passwordHash String
+  createdAt    DateTime    @default(now())
+  character    Character?
+}
+
+model Character {
+  id           String           @id @default(cuid())
+  userId       String           @unique
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String           @unique
+  race         String
+  headShape    String           @default("balanced")
+  eyeColor     String           @default("ice-blue")
+  hairStyle    String           @default("close-cropped")
+  facialHair   String           @default("none")
+  skinTone     String           @default("ash-grey")
+  runePattern  String           @default("sealed-band")
+  runeColor    String           @default("ice-blue")
+  boneGrowths  String           @default("none")
+  scars        String           @default("none")
+  level        Int              @default(1)
+  xp           Int              @default(0)
+  gold         Int              @default(100)
+  energy       Int              @default(100)
+  strength     Int              @default(10)
+  agility      Int              @default(10)
+  intelligence Int              @default(10)
+  endurance    Int              @default(10)
+  luck         Int              @default(10)
+  createdAt    DateTime         @default(now())
+  loreEntries  CharacterLore[]
+}
+
+model StoryChapter {
+  id                   String           @id @default(cuid())
+  number               Int              @unique
+  title                String
+  summary              String
+  isUnlockedByDefault  Boolean          @default(false)
+  loreEntries          CharacterLore[]
+}
+
+model CharacterLore {
+  id          String        @id @default(cuid())
+  characterId String
+  chapterId   String
+  unlockedAt  DateTime      @default(now())
+  character   Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  chapter     StoryChapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, chapterId])
+}
