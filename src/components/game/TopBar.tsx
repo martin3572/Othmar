@@ -48,6 +48,15 @@ export function TopBar({ character }: { character: Character }) {
         <div className="flex items-center gap-4 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.16em]">
           <span className="text-amber-300">{character.gold} coin</span>
           <span className="text-valkor">{character.energy} vigor</span>
+          <Link 
+            href="/game/map" 
+            className="flex items-center gap-1 text-[#d4af37] hover:text-[#f0e6d2] transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l6-3V5.618a1 1 0 011.447-.894L21 7m0 13l-6-3" />
+            </svg>
+            MAPA
+          </Link>
         </div>
 
         <form action={logoutAction}>
