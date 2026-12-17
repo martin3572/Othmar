@@ -4,20 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/game", label: "Overview" },
-  { href: "/game/expeditions", label: "Expeditions" },
-  { href: "/game/arena", label: "Arena" },
-  { href: "/game/shop", label: "Shop" },
-  { href: "/game/dungeons", label: "Dungeons" },
-  { href: "/game/chronicle", label: "Chronicle" },
+  { href: "/game", label: "Sanctum", rune: "I" },
+  { href: "/game/expeditions", label: "Expeditions", rune: "II" },
+  { href: "/game/arena", label: "Arena", rune: "III" },
+  { href: "/game/shop", label: "Reliquary", rune: "IV" },
+  { href: "/game/dungeons", label: "Dungeons", rune: "V" },
+  { href: "/game/chronicle", label: "Chronicle", rune: "VI" },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-full shrink-0 border-b border-line/80 bg-slate-deep/50 p-4 md:w-60 md:border-b-0 md:border-r">
-      <p className="mb-3 px-2 text-[10px] uppercase tracking-[0.22em] text-slate-500">Menu</p>
+    <aside className="w-full shrink-0 border-b border-line/80 bg-[#10151d]/60 p-4 md:w-64 md:border-b-0 md:border-r">
+      <p className="mb-3 px-2 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">
+        The Path
+      </p>
       <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">
         {items.map((item) => {
           const active = pathname === item.href;
@@ -25,13 +27,18 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-lg px-3 py-2 text-sm transition-colors ${
+              className={`group flex items-center gap-3 rounded-sm border px-3 py-2.5 text-sm transition-all ${
                 active
-                  ? "bg-bronze/15 text-bronze"
-                  : "text-slate-400 hover:bg-panel-light hover:text-slate-100"
+                  ? "border-bronze/35 bg-bronze/10 text-[#f0d9a8] shadow-[inset_0_0_0_1px_rgba(197,154,90,0.08)]"
+                  : "border-transparent text-[#b8ab96] hover:border-line/70 hover:bg-black/20 hover:text-[#efe4ce]"
               }`}
             >
-              {item.label}
+              <span className={`w-7 font-[family-name:var(--font-display)] text-[10px] tracking-[0.16em] ${active ? "text-[#d6b07a]" : "text-[#7f7668] group-hover:text-[#a8895a]"}`}>
+                {item.rune}
+              </span>
+              <span className="font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.16em]">
+                {item.label}
+              </span>
             </Link>
           );
         })}

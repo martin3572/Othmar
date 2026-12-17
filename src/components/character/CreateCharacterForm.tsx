@@ -40,47 +40,48 @@ export function CreateCharacterForm({
   );
 
   return (
-    <form action={formAction} className="space-y-8">
+    <form action={formAction} className="space-y-10">
       <input type="hidden" name="race" value={race} />
 
       {state.error ? (
-        <p className="rounded-lg border border-rust/60 bg-rust/10 px-3 py-2 text-sm text-red-200">
+        <p className="rounded-sm border border-rust/60 bg-rust/10 px-3 py-2 text-sm text-red-200">
           {state.error}
         </p>
       ) : null}
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-bronze">Step 1</p>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">Choose your race</h2>
+          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">I · Bloodline</p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold tracking-wide text-[#f0e6d2]">Choose your bloodline</h2>
+          <p className="mt-2 text-sm text-[#b8ab96]">The old schism still bleeds. Each side carries the same ruin in a different way.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {RACES.map((option) => {
             const selected = option.key === race;
-            const accent = option.key === "VALKOR" ? "border-valkor/70" : "border-morvath/70";
-            const glow = option.key === "VALKOR" ? "bg-valkor/10" : "bg-morvath/10";
+            const accent = option.key === "VALKOR" ? "border-valkor/70 shadow-[0_0_0_1px_rgba(106,168,216,0.15)]" : "border-morvath/70 shadow-[0_0_0_1px_rgba(143,107,181,0.15)]";
+            const glow = option.key === "VALKOR" ? "bg-valkor/8" : "bg-morvath/8";
 
             return (
               <button
                 key={option.key}
                 type="button"
                 onClick={() => chooseRace(option.key)}
-                className={`rounded-xl border p-5 text-left transition-all ${
-                  selected ? `${accent} ${glow} shadow-lg` : "border-line bg-ink/40 hover:border-bronze/50"
+                className={`rounded-sm border p-5 text-left transition-all ${
+                  selected ? `${accent} ${glow}` : "border-line bg-[#0d1118]/45 hover:border-bronze/45 hover:bg-[#121821]/70"
                 }`}
               >
-                <span className="mb-3 block text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                <span className="mb-3 block font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.24em] text-[#8d7f6a]">
                   {option.key}
                 </span>
-                <span className="block text-lg font-semibold text-slate-100">{option.name}</span>
-                <span className="mt-2 block text-sm text-slate-300">{option.tagline}</span>
-                <span className="mt-3 block text-xs leading-relaxed text-slate-400">
+                <span className="block font-[family-name:var(--font-display)] text-xl font-semibold tracking-wide text-[#f3e9d5]">{option.name}</span>
+                <span className="mt-2 block font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.16em] text-[#c9b896]">{option.tagline}</span>
+                <span className="mt-4 block text-sm leading-relaxed text-[#b8ab96]">
                   {option.description}
                 </span>
-                <span className="mt-3 block text-xs italic text-slate-500">“{option.worldview}”</span>
+                <span className="mt-4 block text-sm italic leading-relaxed text-[#9f9282]">“{option.worldview}”</span>
                 {selected ? (
-                  <span className="mt-4 inline-block text-xs font-semibold uppercase tracking-wider text-bronze">
-                    Selected
+                  <span className="mt-5 inline-block font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d6b07a]">
+                    Chosen
                   </span>
                 ) : null}
               </button>
@@ -89,10 +90,12 @@ export function CreateCharacterForm({
         </div>
       </section>
 
-      <section className="space-y-3">
+      <div className="h-px bg-gradient-to-r from-transparent via-[#8a6a3f]/45 to-transparent" />
+
+      <section className="space-y-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-bronze">Step 2</p>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">Face and head</h2>
+          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">II · Visage</p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold tracking-wide text-[#f0e6d2]">Shape the face</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {faceFields.map((field) => (
@@ -108,10 +111,10 @@ export function CreateCharacterForm({
         </div>
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-bronze">Step 3</p>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">Marks and traces</h2>
+          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">III · Marks</p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold tracking-wide text-[#f0e6d2]">Marks of flesh and rune</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {markFields.map((field) => (
@@ -125,22 +128,24 @@ export function CreateCharacterForm({
             />
           ))}
         </div>
-        <p className="rounded-lg border border-dashed border-line bg-ink/30 px-4 py-3 text-xs text-slate-500">
-          Visual preview placeholder. These curated values will drive the portrait once visual assets are added.
+        <p className="rounded-sm border border-dashed border-line/80 bg-[#0d1118]/45 px-4 py-3 text-sm leading-relaxed text-[#9f9282]">
+          A true portrait will be forged later. For now, these choices bind the form your soul will wear.
         </p>
       </section>
 
-      <section className="space-y-3">
+      <div className="h-px bg-gradient-to-r from-transparent via-[#8a6a3f]/45 to-transparent" />
+
+      <section className="space-y-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-bronze">Step 4</p>
-          <h2 className="mt-1 text-lg font-semibold text-slate-100">Name and save</h2>
+          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">IV · Name</p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-semibold tracking-wide text-[#f0e6d2]">Speak the name</h2>
         </div>
-        <label className="block">
+        <label className="block max-w-md">
           <span className="label">Character name</span>
           <input
             className="field"
             name="name"
-            placeholder="enter a name"
+            placeholder="a name to carry through ruin"
             minLength={2}
             maxLength={24}
             required
@@ -148,8 +153,8 @@ export function CreateCharacterForm({
         </label>
       </section>
 
-      <button className="btn-primary w-full" type="submit" disabled={pending}>
-        {pending ? "Creating..." : "Create character"}
+      <button className="btn-primary w-full sm:w-auto sm:min-w-[260px]" type="submit" disabled={pending}>
+        {pending ? "Binding..." : "Begin the Chronicle"}
       </button>
     </form>
   );

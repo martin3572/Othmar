@@ -1,12 +1,12 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme {
   --color-ink: #0b0d12;
   --color-slate-deep: #121722;
   --color-panel: #161c28;
   --color-panel-light: #1d2533;
-  --color-line: #2a3444;
-  --color-bronze: #a9793f;
+  --color-line: #3a3228;
+  --color-bronze: #c59a5a;
   --color-rust: #9a4a32;
   --color-valkor: #6aa8d8;
   --color-morvath: #8f6bb5;
@@ -23,34 +23,65 @@ body {
 
 body {
   background:
-    radial-gradient(circle at 18% 0%, rgba(106, 168, 216, 0.08), transparent 32rem),
-    radial-gradient(circle at 82% 10%, rgba(143, 107, 181, 0.09), transparent 30rem),
-    var(--color-ink);
-  color: #d9dee7;
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(120, 76, 36, 0.16), transparent 60%),
+    radial-gradient(circle at 18% 0%, rgba(106, 168, 216, 0.06), transparent 32rem),
+    radial-gradient(circle at 82% 10%, rgba(143, 107, 181, 0.07), transparent 30rem),
+    #0b0d12;
+  color: #ddd6c8;
+}
+
+::selection {
+  background: rgba(197, 154, 90, 0.28);
+  color: #f5efe3;
 }
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-line/80 bg-panel/80 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur;
+    @apply relative overflow-hidden rounded-sm border border-line/80 bg-[#141821]/88 shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur;
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 1px solid rgba(197, 154, 90, 0.08);
+    margin: 3px;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-bronze px-5 py-2.5 text-sm font-semibold tracking-wide text-ink transition-colors hover:bg-[#c08f50] focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70;
+    @apply inline-flex items-center justify-center rounded-sm border border-[#e0bf84]/35 bg-gradient-to-b from-[#c89a58] to-[#9a6a34] px-6 py-2.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-[#16110a] shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,235,190,0.25)] transition-all hover:from-[#d8ad68] hover:to-[#ab7740] focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70 disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-line bg-panel-light px-5 py-2.5 text-sm font-semibold tracking-wide text-slate-100 transition-colors hover:border-bronze/70 hover:bg-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70;
+    @apply inline-flex items-center justify-center rounded-sm border border-[#7a6a52]/60 bg-black/35 px-6 py-2.5 font-[family-name:var(--font-display)] text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e6dcc8] shadow-[0_8px_24px_rgba(0,0,0,0.25)] backdrop-blur-sm transition-all hover:border-bronze/60 hover:bg-black/50 hover:text-[#f3e9d5] focus:outline-none focus-visible:ring-2 focus-visible:ring-bronze/70;
   }
 
   .field {
-    @apply w-full rounded-lg border border-line bg-ink/70 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-bronze focus:outline-none;
+    @apply w-full rounded-sm border border-line bg-[#0b0f16]/80 px-3 py-2.5 text-sm text-[#e8dfcf] placeholder:text-[#7f7668] focus:border-bronze/80 focus:outline-none focus:ring-1 focus:ring-bronze/40;
   }
 
   .label {
-    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-400;
+    @apply mb-1.5 block font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c9b896];
   }
 
   .chip {
-    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider;
+    @apply inline-flex items-center rounded-sm border px-2.5 py-1 font-[family-name:var(--font-display)] text-[10px] font-semibold uppercase tracking-[0.18em];
+  }
+
+  .ornament {
+    @apply flex items-center gap-4 text-[#a8895a];
+  }
+
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, transparent, rgba(197, 154, 90, 0.55), transparent);
+  }
+
+  .rune-title {
+    @apply font-[family-name:var(--font-display)] uppercase tracking-[0.16em];
   }
 }

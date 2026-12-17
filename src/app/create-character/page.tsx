@@ -10,20 +10,21 @@ export default async function CreateCharacterPage() {
   if (user.character) redirect("/game");
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-6 py-14">
-      <div className="mb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-bronze">
-          {WORLD_TITLE} - {WORLD_SUBTITLE}
+    <main className="mx-auto min-h-screen max-w-5xl px-6 py-14">
+      <div className="mb-8 max-w-3xl">
+        <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.32em] text-[#a8895a]">
+          {WORLD_TITLE} · {WORLD_SUBTITLE}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-100">Shape your body, choose your side</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">
-          You are creating the creature itself: face, rune scars, growths and name. Class-based clothing
-          and equipment are intentionally left out for now. Valkor and Morvath share a related origin,
-          but stand on opposite sides of the same forgotten century.
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-wide text-[#f3e9d5] sm:text-4xl">
+          Shape the One Who Walks the Ash
+        </h1>
+        <p className="mt-4 text-sm leading-relaxed text-[#b8ab96] sm:text-base">
+          Before steel and class, there is the body itself: the face, the scars, the runes and the marks
+          left by a broken age. Choose the form that will carry your name through Othmar.
         </p>
       </div>
 
-      <Panel className="p-7">
+      <Panel className="p-7 sm:p-8">
         <CreateCharacterForm action={createCharacterAction} />
       </Panel>
     </main>

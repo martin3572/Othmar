@@ -17,13 +17,13 @@ export default async function LoginPage({
 
   return (
     <AuthShell
-      title="Sign in"
-      subtitle="Continue your character in the game world."
+      title="Return to the Ash"
+      subtitle="Speak your name and secret word to cross back into Othmar."
       footer={
         <>
-          No account yet?{" "}
-          <Link className="text-bronze hover:underline" href="/register">
-            Register
+          No name sworn yet?{" "}
+          <Link className="text-[#d6b07a] underline decoration-[#8a6a3f]/60 underline-offset-4 hover:text-[#f0d49a]" href="/register">
+            Bind your name
           </Link>
         </>
       }

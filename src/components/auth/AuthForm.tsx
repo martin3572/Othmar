@@ -21,14 +21,14 @@ export function AuthForm({ mode, action, next }: AuthFormProps) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
 
       {state.error ? (
-        <p className="rounded-lg border border-rust/60 bg-rust/10 px-3 py-2 text-sm text-red-200">
+        <p className="rounded-sm border border-rust/60 bg-rust/10 px-3 py-2 text-sm text-red-200">
           {state.error}
         </p>
       ) : null}
 
-      <Field label="Username" name="username" placeholder="your-name" required minLength={3} />
+      <Field label="Wanderer name" name="username" placeholder="the name you bear" required minLength={3} />
       <Field
-        label="Password"
+        label="Secret word"
         name="password"
         type="password"
         placeholder="at least 8 characters"
@@ -38,17 +38,17 @@ export function AuthForm({ mode, action, next }: AuthFormProps) {
 
       {!isLogin ? (
         <Field
-          label="Confirm password"
+          label="Confirm secret word"
           name="confirmPassword"
           type="password"
-          placeholder="repeat password"
+          placeholder="repeat your secret word"
           required
           minLength={8}
         />
       ) : null}
 
-      <button className="btn-primary w-full" type="submit" disabled={pending}>
-        {pending ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
+      <button className="btn-primary mt-2 w-full" type="submit" disabled={pending}>
+        {pending ? "The gate stirs..." : isLogin ? "Enter the Realm" : "Bind Your Name"}
       </button>
     </form>
   );

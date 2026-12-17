@@ -11,13 +11,13 @@ export default async function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create account"
-      subtitle="A username and password are enough to begin."
+      title="Bind Your Name"
+      subtitle="Claim a name and a secret word before the road takes you into the forgotten kingdom."
       footer={
         <>
-          Already registered?{" "}
-          <Link className="text-bronze hover:underline" href="/login">
-            Sign in
+          Already sworn?{" "}
+          <Link className="text-[#d6b07a] underline decoration-[#8a6a3f]/60 underline-offset-4 hover:text-[#f0d49a]" href="/login">
+            Enter the realm
           </Link>
         </>
       }
