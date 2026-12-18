@@ -389,12 +389,19 @@ comparison, but must not reveal the rolled enemy or final stats before a run res
 - Clamp player level to the quest hub's configured bracket before generating enemy, reward, and
   rarity scaling. Vesperfall is the initial level 1–10 hub; add future hubs through
   `location_quest_configs` data rather than hard-coded service logic.
-- Allow at most three total active/planned runs per character. Keep the active run protected by
-  the unique nullable `openCharacterId` key and restrict planned queue positions to 1 and 2.
+- Allow up to three expeditions to be scheduled at the Vesperfall Watchpost before departure.
+  Starting the journey activates the first; keep the active run protected by the unique nullable
+  `openCharacterId` key, and reject further scheduling while a run is active.
+- Offer selection belongs to the location's quest board. Vesperfall's district markers are on its
+  location map and open the third-layer district views. The Expeditions page displays only active
+  and scheduled runs with a server-synced active-run countdown; its empty state gives directions
+  to the Watchpost without a navigation link. Vesperfall district definitions are configured in
+  `src/lib/vesperfall-districts.ts`.
 - Scope every offer, queue, active-run, and travel operation to the authenticated character.
 - Resolve completed runs and credit rewards server-side in one transaction, then start the next
-  scheduled run automatically. Offline time advances the saved schedule; the next authenticated
-  request processes all runs whose end timestamps have passed.
+  scheduled run automatically. Lock travel and district access while a run is active. Offline time
+  advances the saved schedule; the next authenticated request processes all runs whose end
+  timestamps have passed.
 - Persist enemy definitions with level/location bounds, HP, damage, armor, crit, evade, and local
   image paths and a beast/humanoid classification. Humanoids may define a local weapon image.
   Resolve a random eligible creature and level using server-side structured combat events.
@@ -411,8 +418,12 @@ comparison, but must not reveal the rolled enemy or final stats before a run res
 - Block map travel while any active or planned run remains and direct the player to the queue view.
 - Keep the offer order fixed by difficulty. Show rarity tier names and weights without exposing
   specific enemy identity.
-- The current progression rule grants one level per 100 accumulated XP. Update this rule and the
-  expedition reward progression together if a formal level-up curve is introduced.
+- Character progression is capped at level 100. XP required for the next level is
+  `round(50 + 10 × (level − 1) + 0.05 × (level − 1)²)`; carry excess XP across level-ups and stop
+  accumulating progression XP at the cap. This requires about 69,400 total XP from level 1 to 100.
+- Award three unspent stat points for every level gained in the same transaction as expedition
+  rewards. Players assign points to Strength, Agility, Intelligence, Endurance, or Luck in Sanctum;
+  validate and spend each point server-side against the authenticated character.
 
 The SQL migration describes SQLite ownership through foreign keys and application-level
 character scoping; SQLite does not support row-level security policies.

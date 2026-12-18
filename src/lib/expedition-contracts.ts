@@ -119,6 +119,8 @@ export type ExpeditionResult = {
     levelAfter?: number;
     xpBefore?: number;
     xpAfter?: number;
+    statPointsAwarded?: number;
+    unspentStatPointsAfter?: number;
     echoShards?: number;
     items: ExpeditionLootItem[];
   };

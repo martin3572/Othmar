@@ -38,10 +38,10 @@ import {
   WORLD_LOCATIONS,
   type WorldLocationId,
 } from "@/lib/world-locations";
+import { addCharacterExperience } from "@/lib/progression";
 
 const INVENTORY_CAPACITY = 24;
 const MAX_EXPEDITION_QUEUE = 3;
-const XP_PER_LEVEL = 100;
 const RARITY_ORDER: readonly Rarity[] = ["basic", "common", "uncommon", "rare", "epic", "legendary"];
 
 const DIFFICULTY_CONFIG: Record<
@@ -593,16 +593,45 @@ export async function acknowledgeExpeditionResult(
   });
 }
 
-export async function startExpedition(characterId: string, offerId: string) {
+export async function scheduleExpedition(characterId: string, offerId: string) {
   const now = new Date();
   await advanceExpeditionQueue(characterId, now);
 
   try {
-    await prisma.$transaction(async (tx) => {
+    return await prisma.$transaction(async (tx) => {
       const character = await tx.character.findUnique({ where: { id: characterId } });
       if (!character) throw new ExpeditionError("CHARACTER_NOT_FOUND", "Character not found.", 404);
       if (!isWorldLocationId(character.currentLocationId)) {
         throw new Error(`Character ${character.id} has an invalid current location.`);
+      }
+
+      const active = await tx.activeExpedition.findUnique({
+        where: { openCharacterId: characterId },
+        select: { id: true },
+      });
+      if (active) {
+        throw new ExpeditionError(
+          "EXPEDITION_ALREADY_ACTIVE",
+          "You cannot schedule an expedition while a journey is in progress.",
+          409,
+        );
+      }
+
+      const planned = await tx.expeditionQueueEntry.findMany({
+        where: { characterId },
+        select: { id: true, offerId: true, queuePosition: true },
+        orderBy: { queuePosition: "asc" },
+      });
+      if (planned.length >= MAX_EXPEDITION_QUEUE) {
+        throw new ExpeditionError(
+          "EXPEDITION_QUEUE_FULL",
+          `You can schedule up to ${MAX_EXPEDITION_QUEUE} expeditions before starting the journey.`,
+          409,
+        );
+      }
+
+      if (planned.some((entry) => entry.offerId === offerId)) {
+        throw new ExpeditionError("OFFER_ALREADY_SCHEDULED", "That expedition is already scheduled.", 409);
       }
 
       const config = await tx.locationQuestConfig.findUnique({
@@ -625,48 +654,6 @@ export async function startExpedition(characterId: string, offerId: string) {
         throw new ExpeditionError("OFFER_UNAVAILABLE", "That expedition offer has expired or is no longer available.", 409);
       }
 
-      const active = await tx.activeExpedition.findUnique({
-        where: { openCharacterId: characterId },
-      });
-      const planned = await tx.expeditionQueueEntry.findMany({
-        where: { characterId },
-        orderBy: { queuePosition: "asc" },
-      });
-      if (active?.offerId === offer.id || planned.some((entry) => entry.offerId === offer.id)) {
-        throw new ExpeditionError("OFFER_ALREADY_SCHEDULED", "That expedition is already in your queue.", 409);
-      }
-
-      const queueCount = (active ? 1 : 0) + planned.length;
-      if (queueCount >= MAX_EXPEDITION_QUEUE) {
-        throw new ExpeditionError("EXPEDITION_QUEUE_FULL", "Your expedition queue is full.", 409);
-      }
-
-      if (!active) {
-        if (planned.length > 0) {
-          throw new Error(`Character ${characterId} has queued expeditions without an active run.`);
-        }
-        await tx.activeExpedition.create({
-          data: {
-            characterId,
-            offerId: offer.id,
-            locationId: offer.locationId,
-            difficulty: offer.difficulty,
-            title: offer.title,
-            description: offer.description,
-            status: "active",
-            startedAt: now,
-            endsAt: new Date(now.getTime() + offer.durationSec * 1000),
-            durationSec: offer.durationSec,
-            enemyStatRangesJson: offer.enemyStatRangesJson,
-            rewardPreviewJson: offer.rewardPreviewJson,
-            openCharacterId: characterId,
-          },
-        });
-        return;
-      }
-
-      const lastPlanned = planned[planned.length - 1];
-      const previousEnd = lastPlanned ? lastPlanned.endsAt : active.endsAt;
       await tx.expeditionQueueEntry.create({
         data: {
           characterId,
@@ -676,22 +663,25 @@ export async function startExpedition(characterId: string, offerId: string) {
           title: offer.title,
           description: offer.description,
           queuePosition: planned.length + 1,
-          startsAt: previousEnd,
-          endsAt: new Date(previousEnd.getTime() + offer.durationSec * 1000),
+          startsAt: now,
+          endsAt: new Date(now.getTime() + offer.durationSec * 1000),
           durationSec: offer.durationSec,
           enemyStatRangesJson: offer.enemyStatRangesJson,
           rewardPreviewJson: offer.rewardPreviewJson,
         },
       });
+      return readQueueState(characterId, tx);
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw new ExpeditionError("EXPEDITION_QUEUE_CONFLICT", "The expedition queue changed. Refresh and try again.", 409);
+      throw new ExpeditionError(
+        "EXPEDITION_QUEUE_CHANGED",
+        "Your expedition schedule changed. Refresh the Watchpost Board and try again.",
+        409,
+      );
     }
     throw error;
   }
-
-  return advanceExpeditionQueue(characterId);
 }
 
 function rollRange(range: NumericRange): number {
@@ -956,16 +946,6 @@ async function grantDrop(
   };
 }
 
-function levelProgress(level: number, xp: number, awardedXp: number) {
-  let nextLevel = level;
-  let nextXp = xp + awardedXp;
-  while (nextXp >= XP_PER_LEVEL) {
-    nextXp -= XP_PER_LEVEL;
-    nextLevel += 1;
-  }
-  return { level: nextLevel, xp: nextXp };
-}
-
 async function expeditionGoldBonusPercent(
   tx: Prisma.TransactionClient,
   characterId: string,
@@ -1064,7 +1044,7 @@ async function resolveExpeditionInTransaction(
 
   const character = await tx.character.findUniqueOrThrow({
     where: { id: expedition.characterId },
-    select: { level: true, xp: true },
+    select: { level: true, xp: true, unspentStatPoints: true },
   });
   const playerStats = deriveStats(
     { ...inventory.character, level: character.level },
@@ -1087,7 +1067,8 @@ async function resolveExpeditionInTransaction(
     difficulty,
     rewardPreview,
   );
-  const progress = levelProgress(character.level, character.xp, awardedXp);
+  const progress = addCharacterExperience(character.level, character.xp, awardedXp);
+  const unspentStatPointsAfter = character.unspentStatPoints + progress.statPointsAwarded;
   const weapon = inventory.equipment.weapon;
   const player: ExpeditionPlayerSnapshot = {
     name: inventory.character.name,
@@ -1117,6 +1098,8 @@ async function resolveExpeditionInTransaction(
       levelAfter: progress.level,
       xpBefore: character.xp,
       xpAfter: progress.xp,
+      statPointsAwarded: progress.statPointsAwarded,
+      unspentStatPointsAfter,
       items: drop.items,
     },
   };
@@ -1127,6 +1110,7 @@ async function resolveExpeditionInTransaction(
       gold: { increment: awardedGold },
       level: progress.level,
       xp: progress.xp,
+      unspentStatPoints: unspentStatPointsAfter,
     },
   });
   await tx.activeExpedition.update({
@@ -1181,7 +1165,7 @@ async function readQueueState(
       };
     }),
     queueCount,
-    availableQueueSlots: Math.max(0, MAX_EXPEDITION_QUEUE - queueCount),
+    availableQueueSlots: active ? 0 : Math.max(0, MAX_EXPEDITION_QUEUE - planned.length),
     ashSeals: character.ashSeals,
   };
 }
@@ -1303,6 +1287,51 @@ async function startNextQueuedExpeditionNow(
       data: { startsAt: scheduledStart, endsAt: scheduledEnd },
     });
     scheduledStart = scheduledEnd;
+  }
+}
+
+export async function beginExpeditionJourney(
+  characterId: string,
+  now = new Date(),
+): Promise<ExpeditionQueueState> {
+  await advanceExpeditionQueue(characterId, now);
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const character = await tx.character.findUnique({ where: { id: characterId } });
+      if (!character) throw new ExpeditionError("CHARACTER_NOT_FOUND", "Character not found.", 404);
+
+      const active = await tx.activeExpedition.findUnique({
+        where: { openCharacterId: characterId },
+        select: { id: true },
+      });
+      if (active) {
+        throw new ExpeditionError("EXPEDITION_ALREADY_ACTIVE", "A journey is already in progress.", 409);
+      }
+
+      const next = await tx.expeditionQueueEntry.findFirst({
+        where: { characterId },
+        orderBy: { queuePosition: "asc" },
+      });
+      if (!next) {
+        throw new ExpeditionError("NO_SCHEDULED_EXPEDITIONS", "Schedule at least one expedition before starting the journey.", 409);
+      }
+      if (character.currentLocationId !== next.locationId) {
+        throw new ExpeditionError(
+          "WRONG_EXPEDITION_LOCATION",
+          "Return to the location where this expedition was scheduled before starting the journey.",
+          409,
+        );
+      }
+
+      await startNextQueuedExpeditionNow(tx, characterId, now);
+      return readQueueState(characterId, tx);
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new ExpeditionError("EXPEDITION_ALREADY_ACTIVE", "A journey is already in progress.", 409);
+    }
+    throw error;
   }
 }
 

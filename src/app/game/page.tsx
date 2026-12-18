@@ -4,14 +4,7 @@ import { GamePageFrame } from "@/components/game/GamePageFrame";
 import { getCharacterOverview } from "@/lib/game";
 import { getRace } from "@/lib/races";
 import { getAppearanceSummary } from "@/lib/appearance";
-
-const stats = [
-  ["Strength", "strength"],
-  ["Agility", "agility"],
-  ["Intelligence", "intelligence"],
-  ["Endurance", "endurance"],
-  ["Luck", "luck"],
-] as const;
+import { CharacterStatAllocation } from "@/components/game/CharacterStatAllocation";
 
 export default async function GameOverviewPage() {
   const { character } = await requireCharacter();
@@ -66,16 +59,16 @@ export default async function GameOverviewPage() {
           <p className="mb-3 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.22em] text-[#a8895a]">
             Attributes
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {stats.map(([label, key]) => (
-              <div key={key} className="rounded-sm border border-line/70 bg-[#0d1118]/70 px-4 py-3">
-                <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#8d7f6a]">
-                  {label}
-                </p>
-                <p className="mt-1 text-xl font-semibold text-[#efe4ce]">{character[key]}</p>
-              </div>
-            ))}
-          </div>
+          <CharacterStatAllocation
+            stats={{
+              strength: character.strength,
+              agility: character.agility,
+              intelligence: character.intelligence,
+              endurance: character.endurance,
+              luck: character.luck,
+            }}
+            unspentStatPoints={character.unspentStatPoints}
+          />
         </Panel>
 
         <Panel className="p-7">

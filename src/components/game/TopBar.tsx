@@ -2,10 +2,14 @@ import Link from "next/link";
 import type { Character } from "@prisma/client";
 import { logoutAction } from "@/app/actions/auth";
 import { getRace } from "@/lib/races";
+import { MAX_CHARACTER_LEVEL, xpRequiredForLevel } from "@/lib/progression";
 
 export function TopBar({ character, isAdmin = false }: { character: Character; isAdmin?: boolean }) {
   const race = getRace(character.race);
-  const xpPercent = Math.min(100, character.xp);
+  const xpRequired = xpRequiredForLevel(character.level);
+  const atLevelCap = character.level >= MAX_CHARACTER_LEVEL;
+  const xpPercent = atLevelCap ? 100 : Math.min(100, (character.xp / xpRequired) * 100);
+  const xpLabel = atLevelCap ? "MAX RANK" : `${character.xp} / ${xpRequired} XP`;
 
   return (
     <header className="border-b border-line/80 bg-[#10151d]/90 px-6 py-3 backdrop-blur">
@@ -35,9 +39,14 @@ export function TopBar({ character, isAdmin = false }: { character: Character; i
         <div className="min-w-[180px] flex-1">
           <div className="mb-1 flex justify-between font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#b8ab96]">
             <span>Rank {character.level}</span>
-            <span>{character.xp} XP</span>
+            <span>{xpLabel}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full border border-line/60 bg-[#0b0f16]">
+          <div
+            className="h-1.5 overflow-hidden rounded-full border border-line/60 bg-[#0b0f16]"
+            title={atLevelCap ? "Maximum character level reached" : `${character.xp} / ${xpRequired} XP to level ${character.level + 1}`}
+            aria-label={atLevelCap ? "Maximum character level reached" : `${character.xp} of ${xpRequired} XP to the next level`}
+            tabIndex={0}
+          >
             <div
               className="h-full rounded-full bg-gradient-to-r from-[#8a5e2e] to-[#d0a45f]"
               style={{ width: `${xpPercent}%` }}

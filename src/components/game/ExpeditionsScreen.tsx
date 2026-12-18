@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Panel } from "@/components/ui/Panel";
 import { ExpeditionResultModal } from "@/components/game/ExpeditionResultModal";
@@ -12,14 +12,21 @@ import type {
   CompletedExpeditionDTO,
   ExpeditionOfferDTO,
   ExpeditionPageData,
+  ExpeditionQueueState,
   PlannedExpeditionDTO,
   RarityWeights,
 } from "@/lib/expedition-contracts";
 import type { DerivedStats } from "@/lib/items";
 
+type ExpeditionOfferPageData = Pick<
+  ExpeditionPageData,
+  "offers" | "playerStats" | "currentLocationName" | "levelBracket" | "effectiveLevel" | "isQuestHub"
+>;
+
 type Props = {
-  initialData: ExpeditionPageData;
-  initialShowOffers: boolean;
+  initialData: ExpeditionQueueState;
+  initialOfferData?: ExpeditionOfferPageData;
+  mode: "queue" | "offers";
   travelBlocked: boolean;
 };
 
@@ -49,11 +56,27 @@ const DIFFICULTY_STYLE = {
   dangerous: { label: "Dangerous · High Risk", color: "text-[#d68178]", border: "border-rust/70", panel: "bg-rust/15" },
 } as const;
 
+const OFFER_BADGE_STYLE = {
+  easy: { label: "Easy", color: "text-[#3e522f]", border: "border-[#536e3c]/80", panel: "bg-[#7c9a52]/20" },
+  normal: { label: "Normal", color: "text-[#6a481f]", border: "border-[#8a612e]/80", panel: "bg-[#b88a4d]/20" },
+  hard: { label: "Hard", color: "text-[#7d3c25]", border: "border-[#975032]/80", panel: "bg-[#a96443]/20" },
+  dangerous: { label: "Danger", color: "text-[#7f302b]", border: "border-[#8e3d3a]/80", panel: "bg-[#9a4a32]/20" },
+} as const;
+
 const RISK_STYLE: Record<string, string> = {
-  Favorable: "border-[#71835e]/60 bg-[#71835e]/10 text-[#c5d5a5]",
-  Even: "border-bronze/60 bg-bronze/10 text-[#e2c58f]",
-  "High Risk": "border-[#a96443]/65 bg-[#9a4a32]/10 text-[#dfa17f]",
-  Dire: "border-rust/70 bg-rust/15 text-[#e2a19a]",
+  Favorable: "border-[#71835e]/60 bg-[#71835e]/10 text-[#40542f]",
+  Even: "border-bronze/60 bg-bronze/10 text-[#745020]",
+  "High Risk": "border-[#a96443]/65 bg-[#9a4a32]/10 text-[#813f28]",
+  Dire: "border-rust/70 bg-rust/10 text-[#7f302b]",
+};
+
+const RARITY_INK: Record<Rarity, string> = {
+  basic: "#5e5143",
+  common: "#535d66",
+  uncommon: "#8a4c26",
+  rare: "#35587b",
+  epic: "#785315",
+  legendary: "#277082",
 };
 
 function formatDuration(seconds: number): string {
@@ -94,46 +117,72 @@ function OfferCard({
   offer,
   busy,
   queueFull,
-  activeRun,
-  onStart,
+  onSchedule,
 }: {
   offer: ExpeditionOfferDTO;
   busy: boolean;
   queueFull: boolean;
-  activeRun: boolean;
-  onStart: (offer: ExpeditionOfferDTO) => void;
+  onSchedule: (offer: ExpeditionOfferDTO) => void;
 }) {
   const style = DIFFICULTY_STYLE[offer.difficulty];
+  const badgeStyle = OFFER_BADGE_STYLE[offer.difficulty];
   const riskStyle = RISK_STYLE[offer.riskLabel] ?? RISK_STYLE.Even;
 
   return (
-    <Panel className="flex h-full flex-col border-[#6e593e]/70 bg-gradient-to-br from-[#171710]/95 via-[#10141b]/95 to-[#0b0d12] p-5 shadow-[0_18px_48px_rgba(0,0,0,0.42)]">
+    <div className="relative flex h-full flex-col overflow-visible bg-transparent p-6">
+      <Image
+        src="/assets/UI/quest_background.png"
+        alt=""
+        aria-hidden="true"
+        fill
+        sizes="(max-width: 1280px) 50vw, 25vw"
+        className="pointer-events-none scale-[1.05] object-fill opacity-95"
+        style={{ filter: "brightness(0.9) sepia(0.08) drop-shadow(0 12px 18px rgba(0,0,0,0.4))" }}
+      />
+      <div className="relative z-10 flex h-full flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.24em] text-[#8d7f6a]">
+          <p className="font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#382414]">
             {offer.locationName} · Level {offer.effectiveLevel} · Expedition
           </p>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-lg font-semibold tracking-wide text-[#f0e6d2]">
+          <h2 className="mt-2 font-sans text-xl font-extrabold leading-tight tracking-wide text-[#24170f]">
             {offer.title}
           </h2>
         </div>
-        <span className={`chip shrink-0 ${style.border} ${style.panel} ${style.color}`}>
-          {style.label}
+        <span className={`chip shrink-0 -rotate-2 border-2 border-double font-[family-name:var(--font-display)] font-bold tracking-[0.16em] ring-1 ring-inset ring-current/25 ${badgeStyle.border} ${badgeStyle.panel} ${badgeStyle.color}`}>
+          {badgeStyle.label}
         </span>
       </div>
 
-      <p className="mt-3 min-h-12 text-sm italic leading-relaxed text-[#b8ab96]">{offer.description}</p>
+      <p className="mt-3 min-h-12 font-sans text-sm font-semibold leading-relaxed text-[#2b1d13]">{offer.description}</p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-[#594a36]/55 py-2 text-[10px] uppercase tracking-[0.16em] text-[#9f927e]">
-        <span>Duration <strong className="ml-1 text-[#e8dcc5]">{formatDuration(offer.durationSec)}</strong></span>
-        <span className={`chip ${riskStyle}`}>{offer.riskLabel} · {offer.riskRatio.toFixed(2)}×</span>
+      <div className="mt-4 border-y border-[#563d27]/55 py-2 text-center font-sans text-[11px] font-bold uppercase tracking-[0.08em] text-[#38271a]">
+        <p>Duration <strong className="ml-1 text-[#24170f]">{formatDuration(offer.durationSec)}</strong></p>
+        <div className="mt-2 flex justify-center">
+          <span
+            className="group relative inline-flex cursor-help rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#382414]/70"
+            tabIndex={0}
+            aria-describedby={`expedition-risk-${offer.id}`}
+          >
+            <span className={`chip ${riskStyle}`}>{offer.riskLabel} · {offer.riskRatio.toFixed(2)}×</span>
+            <span
+              id={`expedition-risk-${offer.id}`}
+              role="tooltip"
+              className="invisible absolute left-1/2 top-full z-50 mt-2 w-64 -translate-x-1/2 rounded-sm border border-[#9a6d35] bg-[#17120e] p-3 text-left font-sans text-[11px] font-medium normal-case leading-relaxed tracking-normal text-[#f0e2c6] opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100"
+            >
+              Estimated enemy power compared with your character. Below 0.70 is favorable;
+              0.70–0.99 is even; 1.00–1.34 is high risk; 1.35 or higher is dire.
+              This is a rough guide, not a win probability or a stat modifier.
+            </span>
+          </span>
+        </div>
       </div>
 
       <div className="mt-4">
-        <p className="mb-2 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.22em] text-[#c0a26c]">
+        <p className="mb-2 font-sans text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#382414]">
           Enemy estimate · No name recorded
         </p>
-        <div className="grid grid-cols-2 gap-2 text-xs">
+        <div className="grid grid-cols-2 gap-2 font-sans text-sm">
           {[
             ["Damage", formatRange(offer.enemyStatRanges.damage)],
             ["Health", formatRange(offer.enemyStatRanges.hp)],
@@ -141,46 +190,47 @@ function OfferCard({
             ["Crit", formatRange(offer.enemyStatRanges.crit, "%")],
             ["Evade", formatRange(offer.enemyStatRanges.evade, "%")],
           ].map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between rounded-sm border border-[#4e4435]/55 bg-black/25 px-2.5 py-2">
-              <span className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.12em] text-[#8d7f6a]">{label}</span>
-              <span className="text-[#e5d7bd]">{value}</span>
+            <div key={label} className="flex items-center justify-between gap-2 px-1 py-1">
+              <span className="font-sans text-[10px] font-bold uppercase tracking-[0.06em] text-[#493522]">{label}</span>
+              <span className="font-sans font-extrabold text-[#24170f]">{value}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#563d27]/45 pt-3">
         <RewardCell label="Gold" value={formatRange(offer.rewardPreview.gold)} />
         <RewardCell label="XP" value={formatRange(offer.rewardPreview.xp)} />
         <RewardCell label="Item chance" value={`${Math.round(offer.rewardPreview.itemDropChance * 100)}%`} />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] uppercase tracking-[0.12em] text-[#90836e]">
-        <span className="text-[#a8895a]">Rarity weights</span>
+      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 font-[family-name:var(--font-display)] text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#302013]">
+        <span className="text-[#302013]">Rarity weights</span>
         {raritySummary(offer.rewardPreview.rarityWeights).map(({ rarity, weight }) => (
-          <span key={rarity} style={{ color: RARITY_TIERS[rarity].color }}>
+          <span key={rarity} className="font-black" style={{ color: RARITY_INK[rarity] }}>
             {rarity} {weight.toFixed(1)}%
           </span>
         ))}
       </div>
 
       <button
-        className="btn-primary mt-5 w-full px-4 py-2.5"
+        className="btn-primary mt-auto w-full px-4 py-2.5"
         disabled={busy || offer.scheduled || queueFull}
-        onClick={() => onStart(offer)}
+        onClick={() => onSchedule(offer)}
         type="button"
       >
-        {busy ? "Sealing the route…" : offer.scheduled ? "Already Scheduled" : activeRun ? "Schedule Expedition" : "Begin Expedition"}
+        {busy ? "Scheduling…" : offer.scheduled ? "Scheduled" : "Schedule"}
       </button>
-    </Panel>
+      </div>
+    </div>
   );
 }
 
 function RewardCell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-sm border border-[#5c4d38]/65 bg-[#0b0d12]/70 px-2 py-2 text-center shadow-[inset_0_1px_0_rgba(236,210,157,0.04)]">
-      <p className="font-[family-name:var(--font-display)] text-[8px] uppercase tracking-[0.14em] text-[#8d7f6a]">{label}</p>
-      <p className="mt-1 text-xs font-semibold text-[#e8dcc5]">{value}</p>
+    <div className="px-1 py-1 text-center">
+      <p className="font-[family-name:var(--font-display)] text-[10px] font-bold uppercase tracking-[0.12em] text-[#493522]">{label}</p>
+      <p className="mt-1 font-[family-name:var(--font-display)] text-sm font-extrabold text-[#24170f] [text-shadow:0_1px_0_rgba(245,225,190,0.55)]">{value}</p>
     </div>
   );
 }
@@ -188,9 +238,11 @@ function RewardCell({ label, value }: { label: string; value: string }) {
 function PlannedExpeditions({
   planned,
   serverNow,
+  journeyStarted,
 }: {
   planned: PlannedExpeditionDTO[];
   serverNow: number;
+  journeyStarted: boolean;
 }) {
   if (planned.length === 0) return null;
 
@@ -219,7 +271,9 @@ function PlannedExpeditions({
                 {expedition.title}
               </h3>
               <p className="mt-1 text-xs text-[#9f927e]">
-                Begins in {formatDuration(startsIn)} · Runs for {formatDuration(expedition.durationSec)}
+                {journeyStarted
+                  ? `Begins in ${formatDuration(startsIn)} · Runs for ${formatDuration(expedition.durationSec)}`
+                  : `Ready when you start the journey · Runs for ${formatDuration(expedition.durationSec)}`}
               </p>
             </li>
           );
@@ -231,24 +285,28 @@ function PlannedExpeditions({
 
 function OfferSelection({
   offers,
+  planned,
+  serverNow,
   locationName,
   levelBracket,
   effectiveLevel,
   isQuestHub,
   busy,
-  activeRun,
   queueFull,
-  onStart,
+  onSchedule,
+  onStartJourney,
 }: {
   offers: ExpeditionOfferDTO[];
+  planned: PlannedExpeditionDTO[];
+  serverNow: number;
   locationName: string;
   levelBracket: { minLevel: number; maxLevel: number } | null;
   effectiveLevel: number | null;
   isQuestHub: boolean;
   busy: boolean;
-  activeRun: boolean;
   queueFull: boolean;
-  onStart: (offer: ExpeditionOfferDTO) => void;
+  onSchedule: (offer: ExpeditionOfferDTO) => void;
+  onStartJourney: () => void;
 }) {
   return (
     <section className="space-y-4">
@@ -267,23 +325,45 @@ function OfferSelection({
         <div role="status" className="rounded-sm border border-[#594a36]/70 bg-[#10141b]/80 px-4 py-3 text-sm text-[#b8ab96]">
           No expedition board is open at this location.
         </div>
-      ) : queueFull ? (
-        <div role="status" className="rounded-sm border border-bronze/50 bg-bronze/10 px-4 py-3 text-sm text-[#e8dcc5]">
-          Your three expedition slots are full. A new offer can be scheduled when a run completes.
-        </div>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-4">
-          {offers.map((offer) => (
-            <OfferCard
-              key={offer.id}
-              offer={offer}
-              busy={busy}
-              queueFull={queueFull}
-              activeRun={activeRun}
-              onStart={onStart}
-            />
-          ))}
-        </div>
+        <>
+          {queueFull ? (
+            <div role="status" className="rounded-sm border border-bronze/50 bg-bronze/10 px-4 py-3 text-sm text-[#e8dcc5]">
+              You have scheduled the maximum of three expeditions. Start the journey to depart.
+            </div>
+          ) : null}
+          {offers.length ? (
+            <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-4">
+              {offers.map((offer) => (
+                <OfferCard
+                  key={offer.id}
+                  offer={offer}
+                  busy={busy}
+                  queueFull={queueFull}
+                  onSchedule={onSchedule}
+                />
+              ))}
+            </div>
+          ) : planned.length === 0 ? (
+            <div role="status" className="rounded-sm border border-[#594a36]/70 bg-[#10141b]/80 px-4 py-3 text-sm text-[#b8ab96]">
+              No expedition offers are available right now.
+            </div>
+          ) : null}
+          <PlannedExpeditions planned={planned} serverNow={serverNow} journeyStarted={false} />
+          <div className="sticky bottom-4 z-30 flex justify-end">
+            <Panel className="flex items-center gap-4 border-[#806746]/85 bg-[#0b0d12]/95 p-3 shadow-xl backdrop-blur">
+              <span className="text-xs text-[#c8baa3]">{planned.length} / 3 scheduled</span>
+              <button
+                type="button"
+                className="btn-primary px-5 py-3"
+                disabled={busy || planned.length === 0}
+                onClick={onStartJourney}
+              >
+                {busy ? "Preparing…" : "Start the journey"}
+              </button>
+            </Panel>
+          </div>
+        </>
       )}
     </section>
   );
@@ -293,20 +373,14 @@ function ActiveRun({
   active,
   serverNow,
   busy,
-  queueCount,
-  availableQueueSlots,
   ashSeals,
-  onShowOffers,
   onFinish,
   error,
 }: {
   active: ActiveExpeditionDTO;
   serverNow: number;
   busy: boolean;
-  queueCount: number;
-  availableQueueSlots: number;
   ashSeals: number;
-  onShowOffers: () => void;
   onFinish: () => void;
   error: string | null;
 }) {
@@ -317,7 +391,6 @@ function ActiveRun({
   const progress = Math.min(100, (elapsed / active.durationSec) * 100);
   const finishCost = ashSealCostForRemainingSeconds(remainingSeconds);
   const canAffordFinish = ashSeals >= finishCost;
-  const style = DIFFICULTY_STYLE[active.difficulty];
   const rewards = active.rewardPreview;
 
   return (
@@ -338,7 +411,6 @@ function ActiveRun({
           <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#c0a26c]">
             {active.locationName} · Expedition in progress
           </p>
-          <span className={`chip ${style.border} ${style.panel} ${style.color}`}>{style.label}</span>
         </div>
 
         {error ? (
@@ -363,7 +435,7 @@ function ActiveRun({
               </p>
             </div>
             <p className="text-xs uppercase tracking-[0.16em] text-[#9f927e]">
-              {remainingSeconds === 0 ? "Resolving expedition and advancing the queue" : "The outcome remains sealed"}
+              {remainingSeconds === 0 ? "Ready to claim the combat result" : "The outcome remains sealed"}
             </p>
           </div>
 
@@ -416,17 +488,6 @@ function ActiveRun({
                     ? `End now · ${finishCost} Ash Seal${finishCost === 1 ? "" : "s"}`
                     : `Need ${finishCost} Ash Seals`}
             </button>
-            <button
-              className="btn-secondary px-5 py-3"
-              disabled={availableQueueSlots === 0 || busy}
-              onClick={onShowOffers}
-              type="button"
-            >
-              {availableQueueSlots === 0 ? "Expedition Queue Full · 3/3" : "Available Quests / Expeditions"}
-            </button>
-            <span className="text-[10px] uppercase tracking-[0.15em] text-[#9f927e]">
-              {queueCount}/3 expeditions scheduled
-            </span>
             <span className="text-[10px] uppercase tracking-[0.15em] text-[#c0a26c]">
               {ashSeals} Ash Seals · 1 per started 5 min remaining
             </span>
@@ -463,36 +524,54 @@ function RarityList({ weights }: { weights: RarityWeights }) {
 
 export function ExpeditionsScreen({
   initialData,
-  initialShowOffers,
+  initialOfferData,
+  mode,
   travelBlocked,
 }: Props) {
   const router = useRouter();
-  const [offers, setOffers] = useState(initialData.offers);
-  const [playerStats, setPlayerStats] = useState(initialData.playerStats);
+  const [offers, setOffers] = useState(initialOfferData?.offers ?? []);
+  const [playerStats, setPlayerStats] = useState<DerivedStats | null>(initialOfferData?.playerStats ?? null);
   const [active, setActive] = useState(initialData.active);
   const [planned, setPlanned] = useState(initialData.planned);
   const [completedExpeditions, setCompletedExpeditions] = useState(initialData.completedExpeditions);
   const [queueCount, setQueueCount] = useState(initialData.queueCount);
   const [availableQueueSlots, setAvailableQueueSlots] = useState(initialData.availableQueueSlots);
   const [ashSeals, setAshSeals] = useState(initialData.ashSeals);
-  const [currentLocationName, setCurrentLocationName] = useState(initialData.currentLocationName);
-  const [levelBracket, setLevelBracket] = useState(initialData.levelBracket);
-  const [effectiveLevel, setEffectiveLevel] = useState(initialData.effectiveLevel);
-  const [isQuestHub, setIsQuestHub] = useState(initialData.isQuestHub);
+  const [currentLocationName, setCurrentLocationName] = useState(initialOfferData?.currentLocationName ?? "Vesperfall");
+  const [levelBracket, setLevelBracket] = useState(initialOfferData?.levelBracket ?? null);
+  const [effectiveLevel, setEffectiveLevel] = useState(initialOfferData?.effectiveLevel ?? null);
+  const [isQuestHub, setIsQuestHub] = useState(initialOfferData?.isQuestHub ?? false);
   const [serverOffset, setServerOffset] = useState(0);
   const [clientNow, setClientNow] = useState(Date.parse(initialData.serverTime));
   const [busy, setBusy] = useState(false);
-  const [loadingOffers, setLoadingOffers] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showOffers, setShowOffers] = useState(initialShowOffers);
   const [showTravelNotice, setShowTravelNotice] = useState(travelBlocked);
   const activeRef = useRef(active);
-  const showOffersRef = useRef(showOffers);
+
+  const refreshOffers = useCallback(async () => {
+    const response = await fetch("/api/expeditions/offers", { cache: "no-store" });
+    const payload = (await response.json()) as OffersResponse & { error?: string };
+    if (!response.ok) throw new Error(payload.error ?? "Could not refresh expedition offers.");
+    setOffers(payload.offers);
+    setPlayerStats(payload.player_stats);
+    activeRef.current = payload.active;
+    setActive(payload.active);
+    setPlanned(payload.planned);
+    setQueueCount(payload.queueCount);
+    setAvailableQueueSlots(payload.availableQueueSlots);
+    setAshSeals(payload.ashSeals);
+    setCompletedExpeditions(payload.completedExpeditions);
+    setCurrentLocationName(payload.current_location_name);
+    setLevelBracket(payload.level_bracket);
+    setEffectiveLevel(payload.effective_level);
+    setIsQuestHub(payload.is_quest_hub);
+    setServerOffset(Date.parse(payload.server_time) - Date.now());
+    setClientNow(Date.now());
+  }, []);
 
   useEffect(() => {
     activeRef.current = active;
-    showOffersRef.current = showOffers;
-  }, [active, showOffers]);
+  }, [active]);
 
   useEffect(() => {
     const syncClock = () => {
@@ -530,7 +609,7 @@ export function ExpeditionsScreen({
         setAshSeals(payload.ashSeals);
         setCompletedExpeditions(payload.completedExpeditions);
         setError(null);
-        if (!payload.active && hadActiveRun && showOffersRef.current) {
+        if (!payload.active && hadActiveRun && mode === "offers") {
           await refreshOffers();
         }
       } catch (requestError) {
@@ -544,49 +623,15 @@ export function ExpeditionsScreen({
       disposed = true;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [mode, refreshOffers]);
 
   const estimatedServerNow = clientNow + serverOffset;
 
-  async function refreshOffers() {
-    const response = await fetch("/api/expeditions/offers", { cache: "no-store" });
-    const payload = (await response.json()) as OffersResponse & { error?: string };
-    if (!response.ok) throw new Error(payload.error ?? "Could not refresh expedition offers.");
-    setOffers(payload.offers);
-    setPlayerStats(payload.player_stats);
-    activeRef.current = payload.active;
-    setActive(payload.active);
-    setPlanned(payload.planned);
-    setQueueCount(payload.queueCount);
-    setAvailableQueueSlots(payload.availableQueueSlots);
-    setAshSeals(payload.ashSeals);
-    setCompletedExpeditions(payload.completedExpeditions);
-    setCurrentLocationName(payload.current_location_name);
-    setLevelBracket(payload.level_bracket);
-    setEffectiveLevel(payload.effective_level);
-    setIsQuestHub(payload.is_quest_hub);
-    setServerOffset(Date.parse(payload.server_time) - Date.now());
-    setClientNow(Date.now());
-  }
-
-  async function showAvailableOffers() {
-    setLoadingOffers(true);
-    setError(null);
-    try {
-      await refreshOffers();
-      setShowOffers(true);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Could not load expedition offers.");
-    } finally {
-      setLoadingOffers(false);
-    }
-  }
-
-  async function queueExpedition(offer: ExpeditionOfferDTO) {
+  async function scheduleExpedition(offer: ExpeditionOfferDTO) {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/expeditions/start", {
+      const response = await fetch("/api/expeditions/schedule", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ offerId: offer.id }),
@@ -601,16 +646,38 @@ export function ExpeditionsScreen({
       setAvailableQueueSlots(payload.availableQueueSlots);
       setAshSeals(payload.ashSeals);
       setCompletedExpeditions(payload.completedExpeditions);
+      setOffers((current) => current.map((entry) => (
+        entry.id === offer.id ? { ...entry, scheduled: true } : entry
+      )));
       setServerOffset(Date.parse(payload.server_time) - Date.now());
       setClientNow(Date.now());
-      setShowOffers(true);
-      try {
-        await refreshOffers();
-      } catch (refreshError) {
-        setError(refreshError instanceof Error ? refreshError.message : "The expedition was scheduled, but offers could not be refreshed.");
-      }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not schedule the expedition.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function startJourney() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/expeditions/start", { method: "POST" });
+      const payload = (await response.json()) as QueueResponse & { error?: string };
+      if (!response.ok || !payload.server_time) {
+        throw new Error(payload.error ?? "Could not start the journey.");
+      }
+      setActive(payload.active);
+      setPlanned(payload.planned);
+      setQueueCount(payload.queueCount);
+      setAvailableQueueSlots(payload.availableQueueSlots);
+      setAshSeals(payload.ashSeals);
+      setCompletedExpeditions(payload.completedExpeditions);
+      setServerOffset(Date.parse(payload.server_time) - Date.now());
+      setClientNow(Date.now());
+      router.push("/game/expeditions");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not start the journey.");
     } finally {
       setBusy(false);
     }
@@ -665,7 +732,7 @@ export function ExpeditionsScreen({
 
   const notice = showTravelNotice ? (
     <div role="status" className="rounded-sm border border-bronze/50 bg-bronze/10 px-4 py-3 text-sm text-[#e8dcc5]">
-      An expedition is already in progress. Travel is sealed until your planned runs are complete.
+      An expedition is in progress. Travel is sealed until it ends.
     </div>
   ) : null;
   const errorNotice = error ? (
@@ -673,19 +740,53 @@ export function ExpeditionsScreen({
       {error}
     </div>
   ) : null;
-  const offerPanel = showOffers ? (
+  const offerPanel = mode === "offers" && active === null ? (
     <OfferSelection
       offers={offers}
+      planned={planned}
+      serverNow={estimatedServerNow}
       locationName={currentLocationName}
       levelBracket={levelBracket}
       effectiveLevel={effectiveLevel}
       isQuestHub={isQuestHub}
       busy={busy}
-      activeRun={active !== null}
       queueFull={availableQueueSlots === 0}
-      onStart={queueExpedition}
+      onSchedule={scheduleExpedition}
+      onStartJourney={startJourney}
     />
   ) : null;
+
+  const completedResult = completedExpeditions[0] ? (
+    <ExpeditionResultModal
+      expedition={completedExpeditions[0]}
+      onAcknowledge={acknowledgeCompletedExpedition}
+    />
+  ) : null;
+
+  if (mode === "offers") {
+    return (
+      <>
+        <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-3 sm:px-6 lg:px-8">
+          {notice}
+          {errorNotice}
+          {playerStats ? <Readiness stats={playerStats} /> : null}
+          {active ? (
+            <Panel className="border-bronze/50 bg-[#10141b]/90 p-5">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-sm uppercase tracking-[0.18em] text-[#e8dcc5]">
+                  Journey already in progress
+                </h2>
+                <p className="mt-2 text-sm text-[#b8ab96]">
+                  Return to the Expeditions tab to follow its progress.
+                </p>
+              </div>
+            </Panel>
+          ) : offerPanel}
+        </div>
+        {completedResult}
+      </>
+    );
+  }
 
   return (
     <>
@@ -694,62 +795,39 @@ export function ExpeditionsScreen({
           <ActiveRun
             active={active}
             serverNow={estimatedServerNow}
-            busy={busy || loadingOffers}
-            queueCount={queueCount}
-            availableQueueSlots={availableQueueSlots}
+            busy={busy}
             ashSeals={ashSeals}
-            onShowOffers={() => void showAvailableOffers()}
             onFinish={() => void finishExpedition()}
             error={error}
           />
           <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
             {notice}
-            <PlannedExpeditions planned={planned} serverNow={estimatedServerNow} />
-            {offerPanel}
+            <PlannedExpeditions planned={planned} serverNow={estimatedServerNow} journeyStarted />
           </div>
         </>
       ) : (
         <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-          <header className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.3em] text-[#c0a26c]">
-                The Borderlands · Timed Quests
-              </p>
-              <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[0.12em] text-[#f3e9d5]">
-                Expeditions
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#b8ab96]">
-                The Century of Silence left broken seals and unfinished patrols across Othmar. Choose a trail by its signs, not by the enemy waiting at its end.
-              </p>
-            </div>
-            <button
-              className="btn-primary px-5 py-3"
-              disabled={availableQueueSlots === 0 || loadingOffers}
-              onClick={() => void showAvailableOffers()}
-              type="button"
-            >
-              {loadingOffers ? "Opening the expedition board…" : "Available Quests / Expeditions"}
-            </button>
-          </header>
-
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[0.12em] text-[#f3e9d5]">
+            Expeditions
+          </h1>
           {notice}
           {errorNotice}
-          <Readiness stats={playerStats} />
           {queueCount === 0 ? (
-            <Panel className="border-[#594a36]/60 bg-[#10141b]/80 p-5 text-sm text-[#b8ab96]">
-              No current or planned expeditions. Choose an offer to begin a run.
+            <Panel className="flex flex-wrap items-center justify-between gap-4 border-[#594a36]/60 bg-[#10141b]/90 p-5">
+              <p className="text-sm text-[#b8ab96]">
+                No active or scheduled expedition. To begin, visit the Watchpost Board in Vesperfall.
+              </p>
             </Panel>
           ) : null}
-          <PlannedExpeditions planned={planned} serverNow={estimatedServerNow} />
-          {offerPanel}
+          {!active && planned.length > 0 ? (
+            <p className="text-xs text-[#9f927e]">
+              These expeditions are scheduled. To begin the journey, return to the Watchpost Board in Vesperfall.
+            </p>
+          ) : null}
+          <PlannedExpeditions planned={planned} serverNow={estimatedServerNow} journeyStarted={false} />
         </div>
       )}
-      {completedExpeditions[0] ? (
-        <ExpeditionResultModal
-          expedition={completedExpeditions[0]}
-          onAcknowledge={acknowledgeCompletedExpedition}
-        />
-      ) : null}
+      {completedResult}
     </>
   );
 }

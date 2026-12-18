@@ -213,13 +213,12 @@ export function ExpeditionResultModal({ expedition, onAcknowledge }: Props) {
     setPhase("replay");
   }
 
-  async function finish(action: "stay" | "hub" | "offers") {
+  async function claimRewards() {
     setAcknowledging(true);
     setActionError(null);
     try {
       await onAcknowledge(expedition.id);
-      if (action === "hub") router.push("/game");
-      if (action === "offers") router.push("/game/expeditions?offers=1");
+      router.push("/game/map");
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "Could not confirm these rewards.");
     } finally {
@@ -428,6 +427,13 @@ export function ExpeditionResultModal({ expedition, onAcknowledge }: Props) {
                       ? `${rewards.xpBefore} → ${rewards.xpAfter} XP${rewards.levelBefore !== rewards.levelAfter ? " · Level advanced" : ""}`
                       : "Credited to your character"}
                   />
+                  {rewards.statPointsAwarded ? (
+                    <RewardBreakdown
+                      label="Stat points"
+                      value={`+${rewards.statPointsAwarded}`}
+                      detail={`${rewards.unspentStatPointsAfter ?? rewards.statPointsAwarded} unspent now in Sanctum · already credited`}
+                    />
+                  ) : null}
                   {rewards.echoShards ? (
                     <RewardBreakdown label="Echo Shards" value={`${rewards.echoShards}`} detail="Added to your currency balance" />
                   ) : null}
@@ -476,14 +482,8 @@ export function ExpeditionResultModal({ expedition, onAcknowledge }: Props) {
                   <button type="button" className="btn-secondary px-4 py-2.5" onClick={replay}>
                     Replay battle
                   </button>
-                  <button type="button" className="btn-primary px-4 py-2.5" disabled={acknowledging} onClick={() => void finish("stay")}>
-                    {acknowledging ? "Saving…" : "Keep in Inventory"}
-                  </button>
-                  <button type="button" className="btn-secondary px-4 py-2.5" disabled={acknowledging} onClick={() => void finish("hub")}>
-                    Back to Hub
-                  </button>
-                  <button type="button" className="btn-secondary px-4 py-2.5" disabled={acknowledging} onClick={() => void finish("offers")}>
-                    Available Quests / Expeditions
+                  <button type="button" className="btn-primary px-4 py-2.5" disabled={acknowledging} onClick={() => void claimRewards()}>
+                    {acknowledging ? "Claiming…" : "Claim Rewards"}
                   </button>
                 </div>
               </Panel>

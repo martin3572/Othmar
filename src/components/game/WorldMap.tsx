@@ -104,20 +104,18 @@ export function WorldMap() {
       {/* Modal / Overlay */}
       {isModalOpen && selectedLocation && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 animate-in fade-in duration-300">
-          <div className="relative max-w-4xl w-full bg-[#0d1118] border border-[#d4af37]/30 rounded-sm overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.8)]">
-            <div className="h-[40vh] w-full relative">
-              <img 
+          <div className="relative h-[min(88vh,820px)] max-h-[820px] w-full max-w-4xl overflow-hidden rounded-sm border border-[#d4af37]/30 bg-[#0d1118] shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+            <img
                 src={selectedLocation.image} 
                 alt={selectedLocation.name} 
-                className="w-full h-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d1118] via-transparent to-transparent" />
-            </div>
-            <div className="p-8">
-              <h2 className="font-[family-name:var(--font-display)] text-4xl font-semibold tracking-wide text-[#f3e9d5] mb-4">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0d1118] via-[#0d1118]/75 via-45% to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 max-h-[70%] overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-28">
+              <h2 className="mb-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-wide text-[#f3e9d5] sm:text-4xl">
                 {selectedLocation.name}
               </h2>
-              <div className="mb-6 space-y-1">
+              <div className="mb-4 space-y-1">
                 <p className="text-sm font-[family-name:var(--font-display)] font-medium text-[#d4af37]">
                   Type: {selectedLocation.type}
                 </p>
@@ -125,10 +123,10 @@ export function WorldMap() {
                   Requirements: {selectedLocation.requirements}
                 </p>
               </div>
-              <p className="text-lg leading-relaxed text-[#b8ab96] max-w-2xl">
+              <p className="max-w-3xl text-sm leading-relaxed text-[#d1c5b2] sm:text-base">
                 {selectedLocation.description}
               </p>
-              <div className="mt-8 flex justify-end">
+              <div className="mt-5 flex flex-wrap justify-end gap-3">
                 <button 
                   onClick={() => {
                     setIsModalOpen(false);
@@ -142,7 +140,7 @@ export function WorldMap() {
                   <input type="hidden" name="locationRouteId" value={selectedLocation.id} />
                   <button
                     type="submit"
-                    className="btn-primary ml-4 px-6 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.5)]"
+                    className="btn-primary px-6 py-2 shadow-[0_10px_28px_rgba(0,0,0,0.5)]"
                   >
                     Go to {selectedLocation.name}
                   </button>

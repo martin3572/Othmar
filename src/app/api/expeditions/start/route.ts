@@ -1,25 +1,15 @@
 import { NextResponse } from "next/server";
-import { startExpedition } from "@/lib/expeditions";
+import { beginExpeditionJourney } from "@/lib/expeditions";
 import { expeditionErrorResponse, getApiCharacter } from "../route-auth";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+export async function POST() {
   const auth = await getApiCharacter();
   if (!auth.ok) return auth.response;
 
-  let body: { offerId?: unknown };
   try {
-    body = (await request.json()) as { offerId?: unknown };
-  } catch {
-    return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
-  }
-  if (typeof body.offerId !== "string" || !body.offerId.trim()) {
-    return NextResponse.json({ error: "offerId is required" }, { status: 400 });
-  }
-
-  try {
-    const data = await startExpedition(auth.character.id, body.offerId);
+    const data = await beginExpeditionJourney(auth.character.id);
     const { serverTime, ...queue } = data;
     return NextResponse.json(
       { ...queue, server_time: serverTime },

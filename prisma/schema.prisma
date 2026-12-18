@@ -36,6 +36,7 @@ model Character {
   scars             String                 @default("none")
   level             Int                    @default(1)
   xp                Int                    @default(0)
+  unspentStatPoints Int                    @default(0)
   gold              Int                    @default(100)
   ashSeals          Int                    @default(100)
   currentLocationId String                 @default("vesperfall")

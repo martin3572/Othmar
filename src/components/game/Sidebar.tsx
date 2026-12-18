@@ -16,6 +16,7 @@ const items = [
 
 type ExpeditionStatusResponse = {
   active: { endsAt: string } | null;
+  planned: { endsAt: string }[];
   queueCount: number;
   server_time: string;
 };
@@ -30,6 +31,7 @@ function formatCountdown(seconds: number): string {
 export function Sidebar() {
   const pathname = usePathname();
   const [expeditionEndsAt, setExpeditionEndsAt] = useState<number | null>(null);
+  const [isExpeditionActive, setIsExpeditionActive] = useState(false);
   const [queueCount, setQueueCount] = useState(0);
   const [serverOffset, setServerOffset] = useState(0);
   const [now, setNow] = useState(0);
@@ -45,6 +47,7 @@ export function Sidebar() {
         if (!response.ok) throw new Error(payload.error ?? "Could not refresh expedition timer.");
         if (disposed) return;
         setExpeditionEndsAt(payload.active ? Date.parse(payload.active.endsAt) : null);
+        setIsExpeditionActive(Boolean(payload.active));
         setQueueCount(payload.queueCount);
         setServerOffset(Date.parse(payload.server_time) - Date.now());
         setNow(Date.now());
@@ -92,13 +95,17 @@ export function Sidebar() {
               <span className="font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.16em]">
                 {item.label}
               </span>
-              {item.href === "/game/expeditions" && remaining !== null && !timerError ? (
+              {item.href === "/game/expeditions" && queueCount > 0 && !timerError ? (
                 <span
-                  aria-label={`Active expedition: ${formatCountdown(remaining)} remaining; ${queueCount} queued`}
+                  aria-label={isExpeditionActive
+                    ? `Active expedition: ${formatCountdown(remaining ?? 0)} remaining; ${Math.max(0, queueCount - 1)} queued`
+                    : `${queueCount} expeditions scheduled`}
                   className="ml-auto rounded-sm border border-bronze/30 bg-black/30 px-1.5 py-0.5 font-mono text-[9px] tabular-nums text-[#d6b07a]"
-                  title={`${queueCount} expedition${queueCount === 1 ? "" : "s"} scheduled`}
+                  title={isExpeditionActive
+                    ? `${Math.max(0, queueCount - 1)} queued after the active expedition`
+                    : `${queueCount} scheduled expedition${queueCount === 1 ? "" : "s"}`}
                 >
-                  {formatCountdown(remaining)}
+                  {remaining !== null ? formatCountdown(remaining) : `${queueCount} queued`}
                 </span>
               ) : null}
               {item.href === "/game/expeditions" && timerError ? (
