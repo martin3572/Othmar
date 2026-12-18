@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import type { AppRole } from "@/lib/item-schema";
 import { SESSION_COOKIE, createSessionToken, verifySessionToken } from "@/lib/session";
 
 export async function setSession(userId: string) {
@@ -40,4 +41,16 @@ export async function requireCharacter() {
   const user = await requireUser();
   if (!user.character) redirect("/create-character");
   return { user, character: user.character };
+}
+
+/** Backend role check. Frontend hiding is never the authorization boundary. */
+export async function hasRole(role: AppRole): Promise<boolean> {
+  const user = await getCurrentUser();
+  return user?.role === role;
+}
+
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.role !== "admin") redirect("/game");
+  return user;
 }

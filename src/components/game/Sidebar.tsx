@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/game", label: "Sanctum", rune: "I" },
-  { href: "/game/expeditions", label: "Expeditions", rune: "II" },
-  { href: "/game/arena", label: "Arena", rune: "III" },
-  { href: "/game/shop", label: "Reliquary", rune: "IV" },
-  { href: "/game/dungeons", label: "Dungeons", rune: "V" },
-  { href: "/game/chronicle", label: "Chronicle", rune: "VI" },
+  { href: "/game/inventory", label: "Inventory", rune: "II" },
+  { href: "/game/expeditions", label: "Expeditions", rune: "III" },
+  { href: "/game/arena", label: "Arena", rune: "IV" },
+  { href: "/game/shop", label: "Reliquary", rune: "V" },
+  { href: "/game/dungeons", label: "Dungeons", rune: "VI" },
+  { href: "/game/chronicle", label: "Chronicle", rune: "VII" },
 ];
 
 export function Sidebar() {

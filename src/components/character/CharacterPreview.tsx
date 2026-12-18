@@ -167,8 +167,8 @@ function renderScars(style: string): ReactNode {
   }
 }
 
-function renderRunes(pattern: string, color: string): ReactNode {
-  const common = { stroke: color, strokeWidth: 2.2, strokeLinecap: "round" as const, fill: "none", filter: "url(#runeGlow)" };
+function renderRunes(pattern: string, color: string, filterId = "runeGlow"): ReactNode {
+  const common = { stroke: color, strokeWidth: 2.2, strokeLinecap: "round" as const, fill: "none", filter: `url(#${filterId})` };
   switch (pattern) {
     case "rune-lattice":
       return (
@@ -227,6 +227,69 @@ export function CharacterPreview({
   name: string;
 }) {
   const raceData = getRace(race);
+  const frame = race === "VALKOR" ? "#6aa8d8" : "#a06ec4";
+  const fields = getAppearanceFields(race);
+  const labelFor = (fieldName: keyof AppearanceValues) => {
+    const field = fields.find((item) => item.name === fieldName);
+    const option = field?.options.find((item) => item.key === appearance[fieldName]);
+    return option?.label ?? appearance[fieldName];
+  };
+
+  return (
+    <div className="panel p-4 sm:p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.26em] text-[#a8895a]">
+            Bust Preview
+          </p>
+          <p className="mt-1 text-xs text-[#8d7f6a]">Placeholder likeness ? updates live</p>
+        </div>
+        <span
+          className="chip"
+          style={{
+            borderColor: `${frame}77`,
+            backgroundColor: `${frame}18`,
+            color: frame,
+          }}
+        >
+          {raceData.name}
+        </span>
+      </div>
+
+      <CharacterPortrait race={race} appearance={appearance} name={name} />
+
+      <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
+          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Hair</p>
+          <p className="mt-1 text-[#e8dcc5]">{labelFor("hairStyle")}</p>
+        </div>
+        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
+          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Skin</p>
+          <p className="mt-1 text-[#e8dcc5]">{labelFor("skinTone")}</p>
+        </div>
+        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
+          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Rune</p>
+          <p className="mt-1 text-[#e8dcc5]">{labelFor("runePattern")} ? {labelFor("runeColor")}</p>
+        </div>
+        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
+          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Marks</p>
+          <p className="mt-1 text-[#e8dcc5]">{labelFor("boneGrowths")} ? {labelFor("scars")}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CharacterPortrait({
+  race,
+  appearance,
+  name,
+}: {
+  race: RaceKey;
+  appearance: AppearanceValues;
+  name: string;
+}) {
+  const raceData = getRace(race);
   const isValkor = race === "VALKOR";
   const skin = pick(SKIN_COLORS, appearance.skinTone, "#8f9798");
   const eye = pick(EYE_COLORS, appearance.eyeColor, "#9dd8ff");
@@ -245,119 +308,79 @@ export function CharacterPreview({
   };
 
   return (
-    <div className="panel p-4 sm:p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div>
-          <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.26em] text-[#a8895a]">
-            Bust Preview
-          </p>
-          <p className="mt-1 text-xs text-[#8d7f6a]">Placeholder likeness · updates live</p>
-        </div>
-        <span
-          className="chip"
-          style={{
-            borderColor: `${frame}77`,
-            backgroundColor: `${frame}18`,
-            color: frame,
-          }}
-        >
-          {raceData.name}
-        </span>
-      </div>
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-line/80 bg-[#0b0f16]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_20%,rgba(160,120,70,0.12),transparent_70%),radial-gradient(ellipse_60%_45%_at_50%_95%,rgba(0,0,0,0.85),transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent"
+      />
 
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-line/80 bg-[#0b0f16]">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_20%,rgba(160,120,70,0.12),transparent_70%),radial-gradient(ellipse_60%_45%_at_50%_95%,rgba(0,0,0,0.85),transparent_70%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/55 to-transparent"
-        />
+      <svg
+        viewBox="0 0 320 380"
+        className="absolute inset-0 h-full w-full"
+        role="img"
+        aria-label={`Placeholder likeness for ${name || "an unnamed wanderer"}`}
+      >
+        <defs>
+          <radialGradient id="portraitMist" cx="50%" cy="28%" r="60%">
+            <stop offset="0%" stopColor={isValkor ? "#435b70" : "#5a3f55"} stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#0b0f16" stopOpacity="0" />
+          </radialGradient>
+          <filter id="portraitRuneGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <clipPath id="portraitClip">
+            <rect x="0" y="0" width="320" height="380" />
+          </clipPath>
+        </defs>
 
-        <svg
-          viewBox="0 0 320 380"
-          className="absolute inset-0 h-full w-full"
-          role="img"
-          aria-label={`Placeholder bust preview for ${name || "an unnamed wanderer"}`}
-        >
-          <defs>
-            <radialGradient id="mist" cx="50%" cy="28%" r="60%">
-              <stop offset="0%" stopColor={isValkor ? "#435b70" : "#5a3f55"} stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#0b0f16" stopOpacity="0" />
-            </radialGradient>
-            <filter id="runeGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <clipPath id="windowClip">
-              <rect x="0" y="0" width="320" height="380" />
-            </clipPath>
-          </defs>
+        <g clipPath="url(#portraitClip)">
+          <rect x="0" y="0" width="320" height="380" fill="url(#portraitMist)" />
 
-          <g clipPath="url(#windowClip)">
-            <rect x="0" y="0" width="320" height="380" fill="url(#mist)" />
+          <path
+            d="M56 380 C68 318 103 286 137 276 L183 276 C217 286 252 318 264 380 Z"
+            fill={cloak}
+            stroke="#2b3540"
+            strokeWidth="2"
+          />
+          <path d="M137 276 C145 292 175 292 183 276 L178 314 L142 314 Z" fill={skin} />
+          <path d="M137 276 C145 292 175 292 183 276" stroke={fleshShadow} strokeWidth="2" fill="none" opacity="0.6" />
 
-            <path
-              d="M56 380 C68 318 103 286 137 276 L183 276 C217 286 252 318 264 380 Z"
-              fill={cloak}
-              stroke="#2b3540"
-              strokeWidth="2"
-            />
-            <path d="M137 276 C145 292 175 292 183 276 L178 314 L142 314 Z" fill={skin} />
-            <path d="M137 276 C145 292 175 292 183 276" stroke={fleshShadow} strokeWidth="2" fill="none" opacity="0.6" />
+          <path d={headPath(appearance.headShape)} fill={skin} stroke={fleshShadow} strokeWidth="2.5" />
+          <path d="M118 170 L146 170 M174 170 L202 170" stroke={fleshShadow} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
 
-            <path d={headPath(appearance.headShape)} fill={skin} stroke={fleshShadow} strokeWidth="2.5" />
-            <path d="M118 170 L146 170 M174 170 L202 170" stroke={fleshShadow} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+          <ellipse cx="138" cy="180" rx="10" ry="5.5" fill={eye} filter="url(#portraitRuneGlow)" />
+          <ellipse cx="182" cy="180" rx="10" ry="5.5" fill={eye} filter="url(#portraitRuneGlow)" />
+          <circle cx="138" cy="180" r="2" fill="#11151b" />
+          <circle cx="182" cy="180" r="2" fill="#11151b" />
+          <path d="M154 188 L160 210 L166 210" stroke={fleshShadow} strokeWidth="1.5" fill="none" opacity="0.7" />
+          <path d="M147 230 C154 235 166 235 173 230" stroke="#4b3b38" strokeWidth="2" fill="none" strokeLinecap="round" />
 
-            <ellipse cx="138" cy="180" rx="10" ry="5.5" fill={eye} filter="url(#runeGlow)" />
-            <ellipse cx="182" cy="180" rx="10" ry="5.5" fill={eye} filter="url(#runeGlow)" />
-            <circle cx="138" cy="180" r="2" fill="#11151b" />
-            <circle cx="182" cy="180" r="2" fill="#11151b" />
-            <path d="M154 188 L160 210 L166 210" stroke={fleshShadow} strokeWidth="1.5" fill="none" opacity="0.7" />
-            <path d="M147 230 C154 235 166 235 173 230" stroke="#4b3b38" strokeWidth="2" fill="none" strokeLinecap="round" />
+          {renderScars(appearance.scars)}
+          {renderRunes(appearance.runePattern, rune, "portraitRuneGlow")}
+          {renderFacialHair(appearance.facialHair, isValkor ? "#30343a" : "#33262b")}
+          {renderBoneGrowths(appearance.boneGrowths, isValkor ? "#c3c8cc" : "#c2b8ad")}
+          {renderHair(appearance.hairStyle, hair, hairHighlight)}
 
-            {renderScars(appearance.scars)}
-            {renderRunes(appearance.runePattern, rune)}
-            {renderFacialHair(appearance.facialHair, isValkor ? "#30343a" : "#33262b")}
-            {renderBoneGrowths(appearance.boneGrowths, isValkor ? "#c3c8cc" : "#c2b8ad")}
-            {renderHair(appearance.hairStyle, hair, hairHighlight)}
+          <path d="M96 118 C112 76 208 76 224 118" stroke={frame} strokeWidth="1" fill="none" opacity="0.35" />
+          <path d="M88 380 C96 330 118 300 142 286 M232 380 C224 330 202 300 178 286" stroke={frame} strokeWidth="1" fill="none" opacity="0.25" />
+        </g>
+      </svg>
 
-            <path d="M96 118 C112 76 208 76 224 118" stroke={frame} strokeWidth="1" fill="none" opacity="0.35" />
-            <path d="M88 380 C96 330 118 300 142 286 M232 380 C224 330 202 300 178 286" stroke={frame} strokeWidth="1" fill="none" opacity="0.25" />
-          </g>
-        </svg>
-
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-4 pb-4 pt-12 text-center">
-          <p className="font-[family-name:var(--font-display)] text-lg tracking-wide text-[#f3e9d5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            {name.trim() || "Unnamed wanderer"}
-          </p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#b8ab96]">
-            {raceData.name} · {labelFor("headShape")} · {labelFor("eyeColor")}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
-          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Hair</p>
-          <p className="mt-1 text-[#e8dcc5]">{labelFor("hairStyle")}</p>
-        </div>
-        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
-          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Skin</p>
-          <p className="mt-1 text-[#e8dcc5]">{labelFor("skinTone")}</p>
-        </div>
-        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
-          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Rune</p>
-          <p className="mt-1 text-[#e8dcc5]">{labelFor("runePattern")} · {labelFor("runeColor")}</p>
-        </div>
-        <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2">
-          <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">Marks</p>
-          <p className="mt-1 text-[#e8dcc5]">{labelFor("boneGrowths")} · {labelFor("scars")}</p>
-        </div>
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent px-4 pb-4 pt-12 text-center">
+        <p className="font-[family-name:var(--font-display)] text-lg tracking-wide text-[#f3e9d5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          {name.trim() || "Unnamed wanderer"}
+        </p>
+        <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#b8ab96]">
+          {raceData.name} ? {labelFor("headShape")} ? {labelFor("eyeColor")}
+        </p>
       </div>
     </div>
   );

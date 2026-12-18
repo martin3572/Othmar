@@ -1,3 +1,4 @@
+import { hash } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -40,6 +41,225 @@ const chapters = [
   },
 ];
 
+type SeedItem = {
+  slug: string;
+  name: string;
+  flavorText?: string;
+  category: string;
+  type?: string | null;
+  subcategory?: string | null;
+  rarity: string;
+  requiredLevel?: number;
+  inventorySlots?: number;
+  maxStackSize?: number;
+  durability?: number;
+  buyPriceMinor?: number;
+  sellPriceMinor?: number;
+  iconPath?: string;
+  weapon?: { damageMin: number; damageMax: number; damageType: string; attackSpeed: number; critChance: number };
+  armor?: { armor: number; movementSpeedMultiplier: number; evasionChance: number };
+  offHand?: { armor: number; blockChance: number; blockValue: number; ward: number };
+  special?: { durationSec: number | null; isConsumable: boolean; targetScope: string };
+  modifiers?: {
+    statKey: string;
+    valueType: string;
+    value: number;
+    scope: string;
+    perkName?: string;
+    perkDescription?: string;
+  }[];
+  loot?: {
+    sourceType: string;
+    sourceId: string;
+    dropChance: number;
+    minQty: number;
+    maxQty: number;
+    biomeOrLocationId?: string;
+    conditionsJson?: Record<string, unknown>;
+  }[];
+  vendor?: { vendorId: string; stockChance: number; minQty: number; maxQty: number; restockRule: string };
+};
+
+const VESPERFALL_SMITH = "vendor-vesperfall-smith";
+
+const items: SeedItem[] = [
+  {
+    slug: "basic-battle-axe",
+    name: "Basic Battle Axe",
+    flavorText: "A companion for the first uncertain steps into the ruin.",
+    category: "weapon",
+    type: "axe",
+    subcategory: "two_hand",
+    rarity: "common",
+    inventorySlots: 1,
+    iconPath: "/assets/weapons/basic_battle_axe.png",
+    weapon: { damageMin: 10, damageMax: 14, damageType: "slash", attackSpeed: 1.1, critChance: 1 },
+  },
+  {
+    slug: "worn-wooden-shield",
+    name: "Worn Wooden Shield",
+    category: "off_hand",
+    type: "shield",
+    subcategory: "shield",
+    rarity: "common",
+    offHand: { armor: 4, blockChance: 5, blockValue: 3, ward: 0 },
+    modifiers: [{ statKey: "hpBonus", valueType: "flat", value: 10, scope: "equipped" }],
+  },
+  {
+    slug: "leather-hood",
+    name: "Leather Hood",
+    category: "helmet",
+    type: "light",
+    subcategory: null,
+    rarity: "common",
+    armor: { armor: 2, movementSpeedMultiplier: 1.05, evasionChance: 1 },
+    modifiers: [{ statKey: "hpBonus", valueType: "flat", value: 4, scope: "equipped" }],
+  },
+  {
+    slug: "ashweave-tunic",
+    name: "Ashweave Tunic",
+    category: "chest",
+    type: "light",
+    subcategory: null,
+    rarity: "common",
+    armor: { armor: 5, movementSpeedMultiplier: 1, evasionChance: 1 },
+    modifiers: [{ statKey: "hpBonus", valueType: "flat", value: 14, scope: "equipped" }],
+  },
+  {
+    slug: "wanderer-boots",
+    name: "Wanderer Boots",
+    category: "boots",
+    type: "light",
+    subcategory: null,
+    rarity: "common",
+    armor: { armor: 1, movementSpeedMultiplier: 1.05, evasionChance: 1 },
+    modifiers: [{ statKey: "hpBonus", valueType: "flat", value: 2, scope: "equipped" }],
+  },
+  {
+    slug: "sealed-rune-charm",
+    name: "Sealed Rune Charm",
+    category: "special_item",
+    type: null,
+    subcategory: null,
+    rarity: "uncommon",
+    special: { durationSec: 0, isConsumable: false, targetScope: "expedition_run" },
+    modifiers: [
+      { statKey: "attackBonus", valueType: "flat", value: 1, scope: "equipped" },
+      { statKey: "defenseBonus", valueType: "flat", value: 1, scope: "equipped" },
+      { statKey: "manaBonus", valueType: "flat", value: 8, scope: "equipped" },
+      { statKey: "critBonus", valueType: "flat", value: 1, scope: "equipped" },
+    ],
+  },
+  {
+    slug: "worn-double-bitted-axe",
+    name: "Worn Double-Bitted Axe",
+    flavorText: "Two edges, both older than the hands that swing it.",
+    category: "weapon",
+    type: "axe",
+    subcategory: "two_hand",
+    rarity: "common",
+    requiredLevel: 1,
+    inventorySlots: 2,
+    durability: 150,
+    buyPriceMinor: 480,
+    sellPriceMinor: 120,
+    iconPath: "/assets/weapons/worn_double_bitted_axe.png",
+    weapon: { damageMin: 12, damageMax: 19, damageType: "slash", attackSpeed: 1.15, critChance: 3 },
+    modifiers: [
+      { statKey: "strength", valueType: "flat", value: 2, scope: "equipped" },
+      {
+        statKey: "beast_damage_pct",
+        valueType: "percent_add",
+        value: 5,
+        scope: "equipped",
+        perkName: "Cleave",
+        perkDescription: "+5% damage to beasts.",
+      },
+    ],
+    loot: [
+      { sourceType: "enemy", sourceId: "wolf", dropChance: 0.08, minQty: 1, maxQty: 1, conditionsJson: { minLevel: 1 } },
+      { sourceType: "chest", sourceId: "ruin_cache", dropChance: 0.03, minQty: 1, maxQty: 1 },
+    ],
+    vendor: { vendorId: VESPERFALL_SMITH, stockChance: 1, minQty: 1, maxQty: 1, restockRule: "daily" },
+  },
+  {
+    slug: "rusted-bulwark-cuirass",
+    name: "Rusted Bulwark Cuirass",
+    flavorText: "Protection that remembers every blow it failed to stop.",
+    category: "chest",
+    type: "heavy",
+    subcategory: null,
+    rarity: "uncommon",
+    requiredLevel: 5,
+    durability: 220,
+    buyPriceMinor: 1600,
+    sellPriceMinor: 400,
+    armor: { armor: 18, movementSpeedMultiplier: 0.88, evasionChance: 1.5 },
+    modifiers: [
+      { statKey: "constitution", valueType: "flat", value: 3, scope: "equipped" },
+      { statKey: "additional_evasion_chance", valueType: "percent_add", value: 2, scope: "equipped" },
+    ],
+    loot: [
+      {
+        sourceType: "enemy",
+        sourceId: "blue_marked_boar",
+        dropChance: 0.05,
+        minQty: 1,
+        maxQty: 1,
+        biomeOrLocationId: "mirewatch",
+      },
+    ],
+  },
+  {
+    slug: "grave-luck-relic",
+    name: "Grave-Luck Relic",
+    flavorText: "The dead are generous to those who do not ask twice.",
+    category: "special_item",
+    type: null,
+    subcategory: null,
+    rarity: "rare",
+    durability: 0,
+    sellPriceMinor: 250,
+    special: { durationSec: 0, isConsumable: false, targetScope: "expedition_run" },
+    modifiers: [
+      {
+        statKey: "loot_find_pct",
+        valueType: "percent_add",
+        value: 15,
+        scope: "expedition",
+        perkName: "Grave Luck",
+        perkDescription: "Loot chance +15% for the whole expedition.",
+      },
+      { statKey: "gold_gain_pct", valueType: "percent_add", value: 10, scope: "expedition" },
+    ],
+    loot: [
+      {
+        sourceType: "event",
+        sourceId: "sunken_vaults_cache",
+        dropChance: 0.02,
+        minQty: 1,
+        maxQty: 1,
+        conditionsJson: { minLevel: 45 },
+      },
+    ],
+  },
+  {
+    slug: "strength-elixir",
+    name: "Elixir of Hollow Strength",
+    flavorText: "A borrowed strength, returned with interest when the glow fades.",
+    category: "special_item",
+    type: null,
+    subcategory: null,
+    rarity: "uncommon",
+    maxStackSize: 5,
+    durability: 1,
+    buyPriceMinor: 320,
+    sellPriceMinor: 80,
+    special: { durationSec: 1800, isConsumable: true, targetScope: "self" },
+    modifiers: [{ statKey: "strength", valueType: "flat", value: 5, scope: "equipped" }],
+  },
+];
+
 async function main() {
   for (const chapter of chapters) {
     await prisma.storyChapter.upsert({
@@ -47,6 +267,141 @@ async function main() {
       update: chapter,
       create: chapter,
     });
+  }
+
+  await prisma.vendor.upsert({
+    where: { id: VESPERFALL_SMITH },
+    update: { name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
+    create: { id: VESPERFALL_SMITH, name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
+  });
+
+  for (const seed of items) {
+    const record = await prisma.item.upsert({
+      where: { slug: seed.slug },
+      update: {
+        name: seed.name,
+        flavorText: seed.flavorText ?? null,
+        category: seed.category,
+        type: seed.type ?? null,
+        subcategory: seed.subcategory ?? null,
+        rarity: seed.rarity,
+        requiredLevel: seed.requiredLevel ?? 1,
+        inventorySlots: seed.inventorySlots ?? 1,
+        maxStackSize: seed.maxStackSize ?? 1,
+        durability: seed.durability ?? 100,
+        buyPriceMinor: seed.buyPriceMinor ?? 0,
+        sellPriceMinor: seed.sellPriceMinor ?? 0,
+        status: "published",
+        iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
+      },
+      create: {
+        slug: seed.slug,
+        name: seed.name,
+        flavorText: seed.flavorText ?? null,
+        category: seed.category,
+        type: seed.type ?? null,
+        subcategory: seed.subcategory ?? null,
+        rarity: seed.rarity,
+        requiredLevel: seed.requiredLevel ?? 1,
+        inventorySlots: seed.inventorySlots ?? 1,
+        maxStackSize: seed.maxStackSize ?? 1,
+        durability: seed.durability ?? 100,
+        buyPriceMinor: seed.buyPriceMinor ?? 0,
+        sellPriceMinor: seed.sellPriceMinor ?? 0,
+        status: "published",
+        iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
+      },
+    });
+
+    await Promise.all([
+      prisma.itemTranslation.deleteMany({ where: { itemId: record.id } }),
+      prisma.weaponStats.deleteMany({ where: { itemId: record.id } }),
+      prisma.armorStats.deleteMany({ where: { itemId: record.id } }),
+      prisma.offHandStats.deleteMany({ where: { itemId: record.id } }),
+      prisma.specialItemProperties.deleteMany({ where: { itemId: record.id } }),
+      prisma.itemModifier.deleteMany({ where: { itemId: record.id } }),
+      prisma.lootSource.deleteMany({ where: { itemId: record.id } }),
+      prisma.vendorItem.deleteMany({ where: { itemId: record.id } }),
+    ]);
+
+    await prisma.itemTranslation.create({
+      data: { itemId: record.id, locale: "en", name: seed.name, flavorText: seed.flavorText ?? null },
+    });
+    if (seed.weapon) await prisma.weaponStats.create({ data: { itemId: record.id, ...seed.weapon } });
+    if (seed.armor) await prisma.armorStats.create({ data: { itemId: record.id, ...seed.armor } });
+    if (seed.offHand) await prisma.offHandStats.create({ data: { itemId: record.id, ...seed.offHand } });
+    if (seed.special) await prisma.specialItemProperties.create({ data: { itemId: record.id, ...seed.special } });
+    if (seed.modifiers?.length) {
+      await prisma.itemModifier.createMany({
+        data: seed.modifiers.map((modifier, index) => ({ itemId: record.id, sortOrder: index, ...modifier })),
+      });
+    }
+    if (seed.loot?.length) {
+      await prisma.lootSource.createMany({
+        data: seed.loot.map((source) => ({
+          itemId: record.id,
+          biomeOrLocationId: source.biomeOrLocationId ?? null,
+          conditionsJson: JSON.stringify(source.conditionsJson ?? {}),
+          sourceType: source.sourceType,
+          sourceId: source.sourceId,
+          dropChance: source.dropChance,
+          minQty: source.minQty,
+          maxQty: source.maxQty,
+        })),
+      });
+    }
+    if (seed.vendor) {
+      await prisma.vendorItem.create({ data: { itemId: record.id, ...seed.vendor } });
+    }
+  }
+
+  // Seed accounts after a fresh database reset. Existing accounts are never overwritten.
+  const passwordHash = await hash("othmar12345", 12);
+  const admin = await prisma.user.upsert({
+    where: { username: "admin" },
+    update: { role: "admin" },
+    create: { username: "admin", passwordHash, role: "admin" },
+  });
+  const player = await prisma.user.upsert({
+    where: { username: "player" },
+    update: {},
+    create: { username: "player", passwordHash, role: "player" },
+  });
+
+  for (const [user, name] of [
+    [admin, "Archivist"],
+    [player, "Valkor"],
+  ] as const) {
+    if (!(await prisma.character.findUnique({ where: { userId: user.id } }))) {
+      await prisma.character.create({
+        data: {
+          userId: user.id,
+          name,
+          race: "VALKOR",
+          headShape: "balanced",
+          eyeColor: "ice-blue",
+          hairStyle: "close-cropped",
+          facialHair: "none",
+          skinTone: "ash-grey",
+          runePattern: "sealed-band",
+          runeColor: "ice-blue",
+          boneGrowths: "none",
+          scars: "none",
+        },
+      });
+    }
+  }
+
+  // Backfill: give existing characters a starter axe if they have no items.
+  const axe = await prisma.item.findUnique({ where: { slug: "basic-battle-axe" } });
+  if (axe) {
+    const characters = await prisma.character.findMany({ select: { id: true } });
+    for (const character of characters) {
+      const count = await prisma.inventoryItem.count({ where: { characterId: character.id } });
+      if (count === 0) {
+        await prisma.inventoryItem.create({ data: { characterId: character.id, itemId: axe.id } });
+      }
+    }
   }
 }
 
