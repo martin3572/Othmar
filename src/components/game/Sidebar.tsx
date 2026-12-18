@@ -78,7 +78,9 @@ export function Sidebar() {
       </p>
       <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">
         {items.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            pathname === item.href ||
+            (item.href === "/game/shop" && pathname === "/game/vesperfall/smithy");
           return (
             <Link
               key={item.href}

@@ -13,10 +13,17 @@ export const itemRelationsInclude = {
 
 export type ItemWithRelations = Prisma.ItemGetPayload<{ include: typeof itemRelationsInclude }>;
 
-function flatValue(item: ItemWithRelations, keys: string[]): number {
-  return item.modifiers
-    .filter((m) => m.valueType === "flat" && keys.includes(m.statKey))
-    .reduce((sum, m) => sum + m.value, 0);
+export function flatEquippedModifierValue(
+  modifiers: ItemWithRelations["modifiers"],
+  keys: readonly string[],
+): number {
+  return modifiers
+    .filter((modifier) =>
+      modifier.scope === "equipped" &&
+      modifier.valueType === "flat" &&
+      keys.includes(modifier.statKey),
+    )
+    .reduce((sum, modifier) => sum + modifier.value, 0);
 }
 
 /** Maps the normalized item definition onto the legacy derived-stat bonus shape. */
@@ -28,14 +35,16 @@ export function bonusesFromItem(item: ItemWithRelations): ItemBonus {
     (item.armorStats?.armor ?? 0) + (item.offHandStats?.armor ?? 0) + (item.offHandStats?.blockValue ?? 0) / 4;
 
   return {
-    attackBonus: Math.round(flatValue(item, ["attack", "attackBonus"]) + weaponAttack),
-    defenseBonus: Math.round(flatValue(item, ["defense", "defenseBonus"]) + armorDefense),
-    hpBonus: Math.round(flatValue(item, ["hp", "hpBonus", "health"])),
-    manaBonus: Math.round(flatValue(item, ["mana", "manaBonus"])),
+    attackBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["attack", "attackBonus"]) + weaponAttack),
+    defenseBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["defense", "defenseBonus"]) + armorDefense),
+    hpBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["hp", "hpBonus", "health"])),
+    manaBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["mana", "manaBonus"])),
     critBonus:
-      flatValue(item, ["crit", "critBonus", "additional_crit_chance"]) + (item.weaponStats?.critChance ?? 0),
+      flatEquippedModifierValue(item.modifiers, ["crit", "critBonus", "additional_crit_chance"]) +
+      (item.weaponStats?.critChance ?? 0),
     evasionBonus:
-      flatValue(item, ["evasion", "evasionChance", "evadeChance"]) + (item.armorStats?.evasionChance ?? 0),
+      flatEquippedModifierValue(item.modifiers, ["evasion", "evasionChance", "evadeChance"]) +
+      (item.armorStats?.evasionChance ?? 0),
   };
 }
 

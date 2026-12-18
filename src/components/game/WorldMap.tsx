@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { travelToLocationAction } from "@/app/actions/world";
 
 const LOCATIONS = [
@@ -30,17 +30,8 @@ export function WorldMap() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isModalOpen]);
 
-  const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      console.log(`x: ${x.toFixed(1)}, y: ${y.toFixed(1)}`);
-    }
-  };
-
   return (
-    <div className="relative w-full h-full bg-[#0b0d10] overflow-hidden group" onClick={handleMapClick}>
+    <div className="relative w-full h-full bg-[#0b0d10] overflow-hidden group">
       {/* Background Image */}
       <img 
         src="/assets/world/Gemini_Generated_Image.jpeg" 

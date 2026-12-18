@@ -5,6 +5,10 @@
 > For cross-system build rules, UI behavior, combat integration, quests, NPCs, vendors, and the
 > implementation order, use `GAME-SYSTEM-GUIDE.md`.
 
+> **Runtime note:** The PostgreSQL DDL below is a design reference, not the deployed schema.
+> The current application uses SQLite through Prisma; `prisma/schema.prisma` is authoritative.
+> See `SYSTEM-REFERENCE.md` for current behavior and known item-system limitations.
+
 ---
 
 ## 1. ERD / table overview
@@ -498,7 +502,8 @@ type BuilderState = {
 
 ## 6. Implementation notes for this repository
 
-The project runs Next.js 16 + Prisma with SQLite, so the PostgreSQL DDL above is the target/architecture reference. The shipped implementation uses the equivalent Prisma models:
+The project runs Next.js 16 + Prisma with SQLite. The PostgreSQL DDL above is a historical
+design reference; it is not the shipped schema. The shipped implementation uses Prisma models:
 
 - `User.role` (`player` / `moderator` / `admin`) plus `hasRole` / `requireAdmin` in `src/lib/auth.ts`. Every admin page and API route checks the role server-side; hiding the link in `TopBar` is UX only.
 - `/admin/items` — admin-only builder page (`src/components/admin/ItemBuilder.tsx`).
@@ -512,6 +517,6 @@ The project runs Next.js 16 + Prisma with SQLite, so the PostgreSQL DDL above is
 - `src/lib/item-bonuses.ts` — maps normalized item stats/modifiers onto the derived stats shown in the inventory panel.
 - `prisma/seed.ts` — seeds the legacy starter items, the three realistic example items, an elixir, a vendor, and admin/player accounts. `Item.durability` is a new optional definition field; `0` renders as *Indestructible* in the hover footer.
 
-**Login after seeding:** `admin` / `othmar12345` (role admin) and `player` / `othmar12345` (role player). Change these credentials before any non-local deployment.
-
-The SQLite dev database was reset during the schema migration, so previous local accounts/characters were replaced by the seeded ones. No production data was touched.
+The seed script can create development accounts. Do not rely on seeded credentials outside a
+disposable local database, and never deploy shared seed credentials. Configure `AUTH_SECRET` in
+the deployment environment before enabling production login.

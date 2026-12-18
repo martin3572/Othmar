@@ -1,11 +1,10 @@
-import React from 'react';
 import Link from 'next/link';
 import { redirect } from "next/navigation";
 import { requireCharacter } from "@/lib/auth";
 import { getExpeditionQueueState } from "@/lib/expeditions";
 import { VESPERFALL_DISTRICTS } from "@/lib/vesperfall-districts";
 
-const LOCATION_DATA: Record<number, any> = {
+const LOCATION_DATA: Record<number, { name: string; image: string }> = {
   1: { name: "Vesperfall", image: "/assets/world/vesperfall.png" },
   2: { name: "Mirewatch", image: "/assets/world/mirewatch.png" },
   3: { name: "Nullgard", image: "/assets/world/nullgard.png" },

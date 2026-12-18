@@ -124,7 +124,6 @@ function OfferCard({
   queueFull: boolean;
   onSchedule: (offer: ExpeditionOfferDTO) => void;
 }) {
-  const style = DIFFICULTY_STYLE[offer.difficulty];
   const badgeStyle = OFFER_BADGE_STYLE[offer.difficulty];
   const riskStyle = RISK_STYLE[offer.riskLabel] ?? RISK_STYLE.Even;
 

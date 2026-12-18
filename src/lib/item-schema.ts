@@ -74,7 +74,7 @@ export function allowedTypes(category: string): readonly ItemType[] {
   return [];
 }
 
-export function allowedSubcategories(category: string, type?: string | null): readonly ItemSubcategory[] {
+export function allowedSubcategories(category: string): readonly ItemSubcategory[] {
   if (category === "weapon") return ["one_hand", "two_hand"];
   if (category === "off_hand") return ["shield", "relic"];
   return [];

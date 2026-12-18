@@ -13,14 +13,6 @@ import {
 } from "@/lib/item-schema";
 
 import type {
-  ItemTranslationInput,
-  ItemModifierInput,
-  VendorItemInput,
-  LootSourceInput,
-  WeaponStatsInput,
-  ArmorStatsInput,
-  OffHandStatsInput,
-  SpecialPropertiesInput,
   ItemInput,
   ItemDefinitionDTO,
 } from "@/lib/item-contracts";

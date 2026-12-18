@@ -72,7 +72,6 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
   const frame = RARITY_IMAGE[tooltip.rarity] ?? RARITY_IMAGE.basic;
   const accent = tooltip.tierColor;
   const ink = "#fff7e6";
-  const softInk = "#e8dcc5";
   const shadow = { textShadow: "0 1px 2px #000, 0 0 6px rgba(0,0,0,0.95)" } as const;
 
   const durability =

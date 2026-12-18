@@ -93,7 +93,7 @@ export function ItemBuilder({ initialItems, vendors }: Props) {
   function changeCategory(category: string) {
     const type = allowedTypes(category)[0] ?? null;
     const subcategory =
-      category === "off_hand" ? "shield" : (allowedSubcategories(category, type)[0] ?? null);
+      category === "off_hand" ? "shield" : (allowedSubcategories(category)[0] ?? null);
     patch({
       category,
       type,
@@ -189,7 +189,7 @@ export function ItemBuilder({ initialItems, vendors }: Props) {
   }
 
   const typeOptions = allowedTypes(draft.category);
-  const subcategoryOptions = allowedSubcategories(draft.category, draft.type);
+  const subcategoryOptions = allowedSubcategories(draft.category);
 
   return (
     <div className="space-y-6">
@@ -301,7 +301,7 @@ export function ItemBuilder({ initialItems, vendors }: Props) {
                         const type = e.target.value;
                         patch({
                           type,
-                          subcategory: draft.category === "off_hand" ? type : (allowedSubcategories(draft.category, type)[0] ?? null),
+                          subcategory: draft.category === "off_hand" ? type : (allowedSubcategories(draft.category)[0] ?? null),
                         });
                       }}
                     >

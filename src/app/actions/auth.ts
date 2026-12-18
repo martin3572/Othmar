@@ -3,18 +3,13 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { setSession } from "@/lib/auth";
+import { safeInternalPath } from "@/lib/auth-redirect";
 import { prisma } from "@/lib/prisma";
 import { validatePassword, validateUsername } from "@/lib/validators";
 
 export type AuthActionState = {
   error: string | null;
 };
-
-function safeNext(value: FormDataEntryValue | null) {
-  if (typeof value !== "string") return null;
-  if (!value.startsWith("/") || value.startsWith("//")) return null;
-  return value;
-}
 
 export async function registerAction(
   _previous: AuthActionState,
@@ -50,7 +45,8 @@ export async function loginAction(
 ): Promise<AuthActionState> {
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const next = safeNext(formData.get("next"));
+  const nextValue = formData.get("next");
+  const next = safeInternalPath(typeof nextValue === "string" ? nextValue : null);
 
   const user = await prisma.user.findUnique({
     where: { username },

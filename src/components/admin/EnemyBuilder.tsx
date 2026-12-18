@@ -30,11 +30,6 @@ export function EnemyBuilder({ initialEnemies }: { initialEnemies: EnemyCreature
     setNotice(null);
   }
 
-  function numberField(value: string, fallback = 0) {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : fallback;
-  }
-
   function newEnemy() {
     setSelectedId(null);
     setDraft(emptyEnemyInput());

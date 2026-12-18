@@ -18,7 +18,6 @@ import {
   EXPEDITION_DIFFICULTIES,
   type ActiveExpeditionDTO,
   type ExpeditionCombatEvent,
-  type CompletedExpeditionDTO,
   type EnemyStatRanges,
   type ExpeditionDifficulty,
   type ExpeditionLootItem,

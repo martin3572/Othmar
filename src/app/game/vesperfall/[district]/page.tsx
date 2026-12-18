@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExpeditionsScreen } from "@/components/game/ExpeditionsScreen";
+import { RustyAnvilShopScreen } from "@/components/game/RustyAnvilShopScreen";
 import { Panel } from "@/components/ui/Panel";
 import { travelToLocationAction } from "@/app/actions/world";
 import { requireCharacter } from "@/lib/auth";
 import { getExpeditionPageData, getExpeditionQueueState } from "@/lib/expeditions";
 import { getVesperfallDistrict } from "@/lib/vesperfall-districts";
+import { getRustyAnvilShopData } from "@/lib/shop";
 import { WORLD_LOCATIONS } from "@/lib/world-locations";
 
 export default async function VesperfallDistrictPage({
@@ -27,6 +29,9 @@ export default async function VesperfallDistrictPage({
   const isAtVesperfall = character.currentLocationId === district.locationId;
   const expeditionData = isAtVesperfall && district.type === "quest_hub"
     ? await getExpeditionPageData(character.id)
+    : null;
+  const shopData = isAtVesperfall && district.type === "vendor_smithy"
+    ? await getRustyAnvilShopData(character.id)
     : null;
   const questBoardReady = Boolean(
     expeditionData?.isQuestHub &&
@@ -70,13 +75,13 @@ export default async function VesperfallDistrictPage({
           </div>
         </div>
 
-        {district.type === "quest_hub" && !isAtVesperfall ? (
+        {!isAtVesperfall ? (
           <Panel className="max-w-2xl border-[#806746]/75 bg-[#0b0d12]/90 p-6">
             <p className="text-sm leading-relaxed text-[#c8baa3]">
               This district is within Vesperfall. Travel there before visiting.
             </p>
             <form action={travelToLocationAction} className="mt-4">
-              <input type="hidden" name="locationRouteId" value="1" />
+              <input type="hidden" name="locationRouteId" value={locationRouteId} />
               <input type="hidden" name="afterTravelDistrict" value={district.id} />
               <button type="submit" className="btn-primary px-5 py-2.5">
                 Travel to Vesperfall
@@ -96,6 +101,8 @@ export default async function VesperfallDistrictPage({
               The Watchpost Board is not currently configured for Vesperfall’s level bracket.
             </Panel>
           )
+        ) : district.type === "vendor_smithy" && shopData ? (
+          <RustyAnvilShopScreen initialData={shopData} />
         ) : (
           <Panel className="max-w-2xl border-[#806746]/75 bg-[#0b0d12]/90 p-6">
             <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.2em] text-[#c0a26c]">

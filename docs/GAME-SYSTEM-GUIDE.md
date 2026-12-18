@@ -1,12 +1,14 @@
 # Othmar Game System Build Guide
 
-This document is the implementation contract for all future Othmar systems. The repository is
-currently a playable shell: authentication, character creation, inventory, the world map,
-chronicle, item administration, and timed expeditions exist. Full combat, arenas, dungeons,
-quests, NPCs, vendors, and crafting do not yet exist.
+This document is the implementation contract for extending Othmar. For a factual snapshot of what
+is currently implemented, see [SYSTEM-REFERENCE.md](./SYSTEM-REFERENCE.md). The repository has
+working account and character flows, inventory/equipment, Chronicle, admin item/enemy builders,
+and a timed expedition vertical slice with server-resolved combat and replay. It does not yet have
+general quests, NPC dialogue, the full vendor economy (Rusty Anvil purchases are the first shop
+slice), crafting, arena combat, dungeons, or a reusable real-time combat system.
 
-Use this guide before implementing a feature. It is more authoritative than a placeholder,
-mock copy, or a visual prototype.
+Use this guide before implementing a feature. Its future-system sections are design requirements,
+not claims that those systems already exist.
 
 ## 1. Design and implementation rules
 
@@ -637,7 +639,7 @@ Build in this order:
 
 1. stabilize item and inventory contracts;
 2. canonicalize locations and server-side location unlocks;
-3. add one canonical vendor and one purchase/sell flow;
+3. complete the Rusty Anvil economy with selling and vendor-management flows;
 4. add enemies and a deterministic PvE encounter;
 5. add one dungeon/expedition vertical slice;
 6. add NPC identity and a server-authorized dialogue service;

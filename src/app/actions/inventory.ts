@@ -19,6 +19,9 @@ export async function equipItemAction(input: { itemId: string; slot: string }): 
     include: { item: true, equippedSlot: true },
   });
   if (!item || item.characterId !== character.id) return { ok: false, error: "Item not found." };
+  if (item.item.requiredLevel > character.level) {
+    return { ok: false, error: `Requires level ${item.item.requiredLevel}.` };
+  }
   const itemSlotType = slotTypeForItem(item.item);
   if (!slotAccepts(slot, itemSlotType)) return { ok: false, error: "Item cannot go in this slot." };
 

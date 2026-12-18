@@ -145,6 +145,7 @@ model Item {
   specialProperties SpecialItemProperties?
   modifiers         ItemModifier[]
   vendorItems       VendorItem[]
+  vendorStocks      VendorStock[]
   lootSources       LootSource[]
   inventoryItems    InventoryItem[]
 
@@ -214,11 +215,13 @@ model ItemModifier {
 }
 
 model Vendor {
-  id           String       @id @default(cuid())
-  name         String
-  locationId   String?
-  currencyCode String       @default("COP")
-  vendorItems  VendorItem[]
+  id             String        @id @default(cuid())
+  name           String
+  locationId     String?
+  currencyCode   String        @default("COP")
+  nextRestockAt  DateTime?
+  vendorItems    VendorItem[]
+  stockEntries   VendorStock[]
 }
 
 model VendorItem {
@@ -233,6 +236,19 @@ model VendorItem {
   item               Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@id([vendorId, itemId])
+}
+
+model VendorStock {
+  vendorId   String
+  slot       Int
+  itemId     String
+  quantity   Int      @default(0)
+  priceMinor Int
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  item       Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([vendorId, slot])
+  @@index([itemId])
 }
 
 model LootSource {

@@ -9,7 +9,12 @@ type SessionPayload = {
 };
 
 function secret() {
-  return process.env.AUTH_SECRET ?? "local-development-secret-change-me";
+  const configuredSecret = process.env.AUTH_SECRET;
+  if (configuredSecret) return configuredSecret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be configured in production.");
+  }
+  return "local-development-secret-change-me";
 }
 
 function sign(data: string) {

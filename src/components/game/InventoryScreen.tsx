@@ -359,6 +359,7 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
   }
 
   const inventorySlots = Array.from({ length: 24 }, (_, i) => inventory[i] ?? null);
+  const usedInventorySlots = inventory.reduce((total, item) => total + item.tooltip.inventorySlots, 0);
 
   return (
     <div className="space-y-6">
@@ -482,7 +483,7 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
             </h2>
           </div>
           <span className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.2em] text-[#b8a47f]">
-            {inventory.length} / {inventorySlots.length} used
+            {usedInventorySlots} / {inventorySlots.length} used
           </span>
         </div>
 
