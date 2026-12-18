@@ -2,6 +2,9 @@
 
 > Capacity is **strictly slot-based** (`inventory_slots`). No mass/capacity-by-mass field exists anywhere.
 
+> For cross-system build rules, UI behavior, combat integration, quests, NPCs, vendors, and the
+> implementation order, use `GAME-SYSTEM-GUIDE.md`.
+
 ---
 
 ## 1. ERD / table overview

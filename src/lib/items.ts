@@ -45,7 +45,8 @@ export type EquipSlotId =
   | "gloves"
   | "special1"
   | "special2"
-  | "special3";
+  | "special3"
+  | "special4";
 
 export const EQUIP_SLOTS: { id: EquipSlotId; label: string; accepts: ItemSlotType }[] = [
   { id: "helmet", label: "Helmet", accepts: "helmet" },
@@ -58,6 +59,7 @@ export const EQUIP_SLOTS: { id: EquipSlotId; label: string; accepts: ItemSlotTyp
   { id: "special1", label: "Special I", accepts: "special" },
   { id: "special2", label: "Special II", accepts: "special" },
   { id: "special3", label: "Special III", accepts: "special" },
+  { id: "special4", label: "Special IV", accepts: "special" },
 ];
 
 export function isEquipSlotId(value: string): value is EquipSlotId {
@@ -79,6 +81,7 @@ export type ItemBonus = {
   hpBonus: number;
   manaBonus: number;
   critBonus: number;
+  evasionBonus: number;
 };
 
 export type InventoryItemDTO = {
@@ -86,6 +89,7 @@ export type InventoryItemDTO = {
   name: string;
   slotType: ItemSlotType;
   iconPath: string;
+  cardArtPath?: string | null;
   rarity: string;
   bonuses: ItemBonus;
   tooltip: ItemTooltipDTO;
@@ -111,6 +115,7 @@ export type DerivedStats = {
   maxHp: number;
   maxMana: number;
   critChance: number;
+  evasionChance: number;
 };
 
 export function deriveStats(character: CharacterStatsDTO, equipment: EquipmentDTO): DerivedStats {
@@ -122,8 +127,9 @@ export function deriveStats(character: CharacterStatsDTO, equipment: EquipmentDT
       hpBonus: acc.hpBonus + item.bonuses.hpBonus,
       manaBonus: acc.manaBonus + item.bonuses.manaBonus,
       critBonus: acc.critBonus + item.bonuses.critBonus,
+      evasionBonus: acc.evasionBonus + item.bonuses.evasionBonus,
     }),
-    { attackBonus: 0, defenseBonus: 0, hpBonus: 0, manaBonus: 0, critBonus: 0 },
+    { attackBonus: 0, defenseBonus: 0, hpBonus: 0, manaBonus: 0, critBonus: 0, evasionBonus: 0 },
   );
 
   const attack = character.strength * 2 + character.level + bonus.attackBonus;
@@ -131,8 +137,9 @@ export function deriveStats(character: CharacterStatsDTO, equipment: EquipmentDT
   const maxHp = 80 + character.endurance * 12 + character.level * 8 + bonus.hpBonus;
   const maxMana = 30 + character.intelligence * 10 + character.level * 4 + bonus.manaBonus;
   const critChance = Math.min(100, Math.round((5 + character.luck * 0.5 + character.agility * 0.1 + bonus.critBonus) * 10) / 10);
+  const evasionChance = Math.min(75, Math.round((character.agility * 0.1 + bonus.evasionBonus) * 10) / 10);
 
-  return { attack, defense, maxHp, maxMana, critChance };
+  return { attack, defense, maxHp, maxMana, critChance, evasionChance };
 }
 
 export function rarityColor(rarity: string): string {

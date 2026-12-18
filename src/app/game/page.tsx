@@ -1,5 +1,6 @@
 import { requireCharacter } from "@/lib/auth";
 import { Panel } from "@/components/ui/Panel";
+import { GamePageFrame } from "@/components/game/GamePageFrame";
 import { getCharacterOverview } from "@/lib/game";
 import { getRace } from "@/lib/races";
 import { getAppearanceSummary } from "@/lib/appearance";
@@ -20,6 +21,7 @@ export default async function GameOverviewPage() {
   const appearance = getAppearanceSummary(race.key, character);
 
   return (
+    <GamePageFrame>
     <div className="space-y-6">
       <div>
         <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">
@@ -113,5 +115,6 @@ export default async function GameOverviewPage() {
         </div>
       </Panel>
     </div>
+    </GamePageFrame>
   );
 }

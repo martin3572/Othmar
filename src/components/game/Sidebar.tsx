@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 const items = [
   { href: "/game", label: "Sanctum", rune: "I" },
@@ -13,8 +14,59 @@ const items = [
   { href: "/game/chronicle", label: "Chronicle", rune: "VII" },
 ];
 
+type ExpeditionStatusResponse = {
+  active: { endsAt: string } | null;
+  queueCount: number;
+  server_time: string;
+};
+
+function formatCountdown(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remaining = seconds % 60;
+  return [hours, minutes, remaining].map((part) => String(part).padStart(2, "0")).join(":");
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const [expeditionEndsAt, setExpeditionEndsAt] = useState<number | null>(null);
+  const [queueCount, setQueueCount] = useState(0);
+  const [serverOffset, setServerOffset] = useState(0);
+  const [now, setNow] = useState(0);
+  const [timerError, setTimerError] = useState(false);
+
+  useEffect(() => {
+    let disposed = false;
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const response = await fetch("/api/expeditions/active", { cache: "no-store" });
+        const payload = (await response.json()) as ExpeditionStatusResponse & { error?: string };
+        if (!response.ok) throw new Error(payload.error ?? "Could not refresh expedition timer.");
+        if (disposed) return;
+        setExpeditionEndsAt(payload.active ? Date.parse(payload.active.endsAt) : null);
+        setQueueCount(payload.queueCount);
+        setServerOffset(Date.parse(payload.server_time) - Date.now());
+        setNow(Date.now());
+        setTimerError(false);
+      } catch {
+        if (!disposed) setTimerError(true);
+      }
+    };
+
+    void refresh();
+    const poll = window.setInterval(() => void refresh(), 15_000);
+    const clock = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      disposed = true;
+      window.clearInterval(poll);
+      window.clearInterval(clock);
+    };
+  }, []);
+
+  const remaining = expeditionEndsAt === null
+    ? null
+    : Math.max(0, Math.ceil((expeditionEndsAt - (now + serverOffset)) / 1000));
 
   return (
     <aside className="w-full shrink-0 border-b border-line/80 bg-[#10151d]/60 p-4 md:w-64 md:border-b-0 md:border-r">
@@ -40,6 +92,25 @@ export function Sidebar() {
               <span className="font-[family-name:var(--font-display)] text-[11px] uppercase tracking-[0.16em]">
                 {item.label}
               </span>
+              {item.href === "/game/expeditions" && remaining !== null && !timerError ? (
+                <span
+                  aria-label={`Active expedition: ${formatCountdown(remaining)} remaining; ${queueCount} queued`}
+                  className="ml-auto rounded-sm border border-bronze/30 bg-black/30 px-1.5 py-0.5 font-mono text-[9px] tabular-nums text-[#d6b07a]"
+                  title={`${queueCount} expedition${queueCount === 1 ? "" : "s"} scheduled`}
+                >
+                  {formatCountdown(remaining)}
+                </span>
+              ) : null}
+              {item.href === "/game/expeditions" && timerError ? (
+                <span
+                  aria-label="Expedition timer unavailable"
+                  className="ml-auto text-[10px] text-[#d69b8e]"
+                  role="status"
+                  title="Expedition timer unavailable"
+                >
+                  !
+                </span>
+              ) : null}
             </Link>
           );
         })}

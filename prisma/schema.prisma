@@ -8,127 +8,168 @@ datasource db {
 }
 
 model User {
-  id           String      @id @default(cuid())
-  username     String      @unique
+  id           String     @id @default(cuid())
+  username     String     @unique
   passwordHash String
-  role         String      @default("player")
-  createdAt    DateTime    @default(now())
+  role         String     @default("player")
+  createdAt    DateTime   @default(now())
   character    Character?
-  createdItems Item[]      @relation("ItemCreatedBy")
-  updatedItems Item[]      @relation("ItemUpdatedBy")
+  createdItems Item[]     @relation("ItemCreatedBy")
+  updatedItems Item[]     @relation("ItemUpdatedBy")
   auditLogs    AuditLog[]
 }
 
 model Character {
-  id             String           @id @default(cuid())
-  userId         String           @unique
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name           String           @unique
-  race           String
-  headShape      String           @default("balanced")
-  eyeColor       String           @default("ice-blue")
-  hairStyle      String           @default("close-cropped")
-  facialHair     String           @default("none")
-  skinTone       String           @default("ash-grey")
-  runePattern    String           @default("sealed-band")
-  runeColor      String           @default("ice-blue")
-  boneGrowths    String           @default("none")
-  scars          String           @default("none")
-  level          Int              @default(1)
-  xp             Int              @default(0)
-  gold           Int              @default(100)
-  energy         Int              @default(100)
-  strength       Int              @default(10)
-  agility        Int              @default(10)
-  intelligence   Int              @default(10)
-  endurance      Int              @default(10)
-  luck           Int              @default(10)
-  createdAt      DateTime         @default(now())
-  loreEntries    CharacterLore[]
-  inventoryItems InventoryItem[]
-  equipmentSlots EquipmentSlot[]
+  id                String                 @id @default(cuid())
+  userId            String                 @unique
+  user              User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String                 @unique
+  race              String
+  headShape         String                 @default("balanced")
+  eyeColor          String                 @default("ice-blue")
+  hairStyle         String                 @default("close-cropped")
+  facialHair        String                 @default("none")
+  skinTone          String                 @default("ash-grey")
+  runePattern       String                 @default("sealed-band")
+  runeColor         String                 @default("ice-blue")
+  boneGrowths       String                 @default("none")
+  scars             String                 @default("none")
+  level             Int                    @default(1)
+  xp                Int                    @default(0)
+  gold              Int                    @default(100)
+  ashSeals          Int                    @default(100)
+  currentLocationId String                 @default("vesperfall")
+  strength          Int                    @default(10)
+  agility           Int                    @default(10)
+  intelligence      Int                    @default(10)
+  endurance         Int                    @default(10)
+  luck              Int                    @default(10)
+  createdAt         DateTime               @default(now())
+  loreEntries       CharacterLore[]
+  inventoryItems    InventoryItem[]
+  equipmentSlots    EquipmentSlot[]
+  expeditionOffers  ExpeditionOffer[]
+  expeditions       ActiveExpedition[]
+  expeditionQueue   ExpeditionQueueEntry[]
+}
+
+model LocationQuestConfig {
+  locationId        String   @id @map("location_id")
+  minLevel          Int      @map("min_level")
+  maxLevel          Int      @map("max_level")
+  isQuestHub        Boolean  @default(false) @map("is_quest_hub")
+  unlockedByDefault Boolean  @default(false) @map("unlocked_by_default")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("location_quest_configs")
+}
+
+model EnemyCreature {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String   @default("")
+  locationId      String
+  kind            String   @default("beast")
+  minLevel        Int
+  maxLevel        Int
+  hp              Int
+  damageMin       Int
+  damageMax       Int
+  armor           Int      @default(0)
+  critChance      Float    @default(0)
+  evadeChance     Float    @default(0)
+  imagePath       String
+  weaponImagePath String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([locationId, isActive, minLevel, maxLevel])
+  @@map("enemy_creatures")
 }
 
 model StoryChapter {
-  id                  String           @id @default(cuid())
-  number              Int              @unique
+  id                  String          @id @default(cuid())
+  number              Int             @unique
   title               String
   summary             String
-  isUnlockedByDefault Boolean          @default(false)
+  isUnlockedByDefault Boolean         @default(false)
   loreEntries         CharacterLore[]
 }
 
 model CharacterLore {
-  id          String        @id @default(cuid())
+  id          String       @id @default(cuid())
   characterId String
   chapterId   String
-  unlockedAt  DateTime      @default(now())
-  character   Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
-  chapter     StoryChapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  unlockedAt  DateTime     @default(now())
+  character   Character    @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  chapter     StoryChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   @@unique([characterId, chapterId])
 }
 
 /// Canonical item definition. Capacity is expressed only through inventorySlots.
 model Item {
-  id            String                  @id @default(cuid())
-  slug          String                  @unique
-  name          String
-  flavorText    String?
-  category      String
-  type          String?
-  subcategory   String?
-  rarity        String                  @default("basic")
-  requiredLevel Int                     @default(1)
-  inventorySlots Int                    @default(1)
-  maxStackSize  Int                     @default(1)
-  durability    Int                     @default(100)
-  currencyCode  String                  @default("COP")
-  buyPriceMinor Int                     @default(0)
-  sellPriceMinor Int                    @default(0)
-  status        String                  @default("draft")
-  iconUrl       String?
-  cardArtUrl    String?
-  createdById   String?
-  updatedById   String?
-  createdAt     DateTime                @default(now())
-  updatedAt     DateTime                @updatedAt
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  name           String
+  flavorText     String?
+  category       String
+  type           String?
+  subcategory    String?
+  rarity         String   @default("basic")
+  requiredLevel  Int      @default(1)
+  inventorySlots Int      @default(1)
+  maxStackSize   Int      @default(1)
+  durability     Int      @default(100)
+  currencyCode   String   @default("COP")
+  buyPriceMinor  Int      @default(0)
+  sellPriceMinor Int      @default(0)
+  status         String   @default("draft")
+  iconUrl        String?
+  cardArtUrl     String?
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  createdBy        User?                  @relation("ItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  updatedBy        User?                  @relation("ItemUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  translations     ItemTranslation[]
-  weaponStats      WeaponStats?
-  armorStats       ArmorStats?
-  offHandStats     OffHandStats?
+  createdBy         User?                  @relation("ItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy         User?                  @relation("ItemUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  translations      ItemTranslation[]
+  weaponStats       WeaponStats?
+  armorStats        ArmorStats?
+  offHandStats      OffHandStats?
   specialProperties SpecialItemProperties?
-  modifiers        ItemModifier[]
-  vendorItems      VendorItem[]
-  lootSources      LootSource[]
-  inventoryItems   InventoryItem[]
+  modifiers         ItemModifier[]
+  vendorItems       VendorItem[]
+  lootSources       LootSource[]
+  inventoryItems    InventoryItem[]
 
   @@index([category, status])
   @@index([rarity, status])
 }
 
 model ItemTranslation {
-  id          String  @id @default(cuid())
-  itemId      String
-  locale      String
-  name        String
-  flavorText  String?
-  item        Item    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  id         String  @id @default(cuid())
+  itemId     String
+  locale     String
+  name       String
+  flavorText String?
+  item       Item    @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@unique([itemId, locale])
 }
 
 model WeaponStats {
-  itemId      String      @id
+  itemId      String @id
   damageMin   Int
   damageMax   Int
   damageType  String
   attackSpeed Float
-  critChance  Float       @default(0)
-  item        Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  critChance  Float  @default(0)
+  item        Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }
 
 model ArmorStats {
@@ -172,38 +213,38 @@ model ItemModifier {
 }
 
 model Vendor {
-  id            String       @id @default(cuid())
-  name          String
-  locationId    String?
-  currencyCode  String       @default("COP")
-  vendorItems   VendorItem[]
+  id           String       @id @default(cuid())
+  name         String
+  locationId   String?
+  currencyCode String       @default("COP")
+  vendorItems  VendorItem[]
 }
 
 model VendorItem {
-  vendorId          String
-  itemId            String
-  stockChance       Float  @default(1)
-  minQty            Int    @default(1)
-  maxQty            Int
+  vendorId           String
+  itemId             String
+  stockChance        Float  @default(1)
+  minQty             Int    @default(1)
+  maxQty             Int
   priceOverrideMinor Int?
-  restockRule       String @default("daily")
-  vendor            Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  item              Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  restockRule        String @default("daily")
+  vendor             Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  item               Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@id([vendorId, itemId])
 }
 
 model LootSource {
-  id                String @id @default(cuid())
+  id                String  @id @default(cuid())
   itemId            String
   sourceType        String
   sourceId          String
   dropChance        Float
-  minQty            Int    @default(1)
+  minQty            Int     @default(1)
   maxQty            Int
   biomeOrLocationId String?
-  conditionsJson    String @default("{}")
-  item              Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  conditionsJson    String  @default("{}")
+  item              Item    @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@index([sourceType, sourceId])
 }
@@ -223,13 +264,13 @@ model AuditLog {
 }
 
 model InventoryItem {
-  id            String         @id @default(cuid())
-  characterId   String
-  character     Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
-  itemId        String
-  item          Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  createdAt     DateTime       @default(now())
-  equippedSlot  EquipmentSlot?
+  id           String         @id @default(cuid())
+  characterId  String
+  character    Character      @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  itemId       String
+  item         Item           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  equippedSlot EquipmentSlot?
 
   @@index([characterId])
 }
@@ -244,4 +285,80 @@ model EquipmentSlot {
 
   @@unique([characterId, slot])
   @@index([characterId])
+}
+
+model ExpeditionOffer {
+  id                  String                 @id @default(cuid())
+  characterId         String
+  locationId          String
+  effectiveLevel      Int
+  cycleKey            String
+  difficulty          String
+  title               String
+  description         String
+  durationSec         Int
+  enemyStatRangesJson String
+  enemyPoolJson       String                 @default("[]")
+  rewardPreviewJson   String
+  rarityWeightsJson   String
+  itemDropChance      Float
+  createdAt           DateTime               @default(now())
+  expiresAt           DateTime
+  character           Character              @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  expeditions         ActiveExpedition[]
+  queueEntries        ExpeditionQueueEntry[]
+
+  @@unique([characterId, locationId, effectiveLevel, cycleKey, difficulty])
+  @@index([characterId, expiresAt])
+  @@map("expedition_offers")
+}
+
+model ExpeditionQueueEntry {
+  id                  String          @id @default(cuid())
+  characterId         String
+  offerId             String
+  locationId          String
+  difficulty          String
+  title               String
+  description         String
+  queuePosition       Int
+  startsAt            DateTime
+  endsAt              DateTime
+  durationSec         Int
+  enemyStatRangesJson String
+  rewardPreviewJson   String
+  createdAt           DateTime        @default(now())
+  character           Character       @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  offer               ExpeditionOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@unique([characterId, queuePosition])
+  @@map("expedition_queue_entries")
+}
+
+model ActiveExpedition {
+  id                   String          @id @default(cuid())
+  characterId          String
+  offerId              String
+  locationId           String
+  difficulty           String
+  title                String
+  description          String
+  status               String          @default("active")
+  startedAt            DateTime        @default(now())
+  endsAt               DateTime
+  durationSec          Int
+  enemyStatRangesJson  String
+  rewardPreviewJson    String
+  resultJson           String?
+  resultAcknowledgedAt DateTime?
+  openCharacterId      String?         @unique
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  character            Character       @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  offer                ExpeditionOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@index([characterId, status])
+  @@index([characterId, status, resultAcknowledgedAt])
+  @@index([endsAt, status])
+  @@map("active_expeditions")
 }

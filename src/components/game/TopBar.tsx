@@ -47,14 +47,22 @@ export function TopBar({ character, isAdmin = false }: { character: Character; i
 
         <div className="flex items-center gap-4 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.16em]">
           <span className="text-amber-300">{character.gold} coin</span>
-          <span className="text-valkor">{character.energy} vigor</span>
+          <span className="text-[#d6b07a]">{character.ashSeals} Ash Seals</span>
           {isAdmin ? (
-            <Link
-              href="/admin/items"
-              className="flex items-center gap-1 text-[#d4af37] hover:text-[#f0e6d2] transition-colors"
-            >
-              ITEM BUILDER
-            </Link>
+            <>
+              <Link
+                href="/admin/items"
+                className="flex items-center gap-1 text-[#d4af37] hover:text-[#f0e6d2] transition-colors"
+              >
+                ITEM BUILDER
+              </Link>
+              <Link
+                href="/admin/enemies"
+                className="flex items-center gap-1 text-[#d4af37] hover:text-[#f0e6d2] transition-colors"
+              >
+                ENEMY BUILDER
+              </Link>
+            </>
           ) : null}
           <Link 
             href="/game/map" 

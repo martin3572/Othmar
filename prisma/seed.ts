@@ -81,6 +81,54 @@ type SeedItem = {
 };
 
 const VESPERFALL_SMITH = "vendor-vesperfall-smith";
+const QUEST_LOCATION_CONFIGS = [
+  {
+    locationId: "vesperfall",
+    minLevel: 1,
+    maxLevel: 10,
+    isQuestHub: true,
+    unlockedByDefault: true,
+  },
+] as const;
+
+const ENEMY_CREATURES = [
+  {
+    slug: "vesperfall-wolf",
+    name: "Ashen Wolf",
+    description: "A lean harbor wolf with salt-scored fur and a hunger sharpened by the quiet.",
+    locationId: "vesperfall",
+    kind: "beast",
+    minLevel: 1,
+    maxLevel: 10,
+    hp: 56,
+    damageMin: 7,
+    damageMax: 11,
+    armor: 1,
+    critChance: 6,
+    evadeChance: 12,
+    imagePath: "/assets/enemies/wolf.jpeg",
+    weaponImagePath: null,
+    isActive: true,
+  },
+  {
+    slug: "vesperfall-boar",
+    name: "Blackroot Boar",
+    description: "A broad-shouldered boar that roots through the ash around Vesperfall's old roads.",
+    locationId: "vesperfall",
+    kind: "beast",
+    minLevel: 1,
+    maxLevel: 10,
+    hp: 80,
+    damageMin: 9,
+    damageMax: 14,
+    armor: 4,
+    critChance: 4,
+    evadeChance: 5,
+    imagePath: "/assets/enemies/boar.jpeg",
+    weaponImagePath: null,
+    isActive: true,
+  },
+] as const;
 
 const items: SeedItem[] = [
   {
@@ -274,6 +322,22 @@ async function main() {
     update: { name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
     create: { id: VESPERFALL_SMITH, name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
   });
+
+  for (const config of QUEST_LOCATION_CONFIGS) {
+    await prisma.locationQuestConfig.upsert({
+      where: { locationId: config.locationId },
+      update: config,
+      create: config,
+    });
+  }
+
+  for (const enemy of ENEMY_CREATURES) {
+    await prisma.enemyCreature.upsert({
+      where: { slug: enemy.slug },
+      update: enemy,
+      create: enemy,
+    });
+  }
 
   for (const seed of items) {
     const record = await prisma.item.upsert({

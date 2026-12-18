@@ -1,12 +1,14 @@
 import { requireCharacter } from "@/lib/auth";
 import { Panel } from "@/components/ui/Panel";
 import { getChronicle } from "@/lib/game";
+import { GamePageFrame } from "@/components/game/GamePageFrame";
 
 export default async function ChroniclePage() {
   const { character } = await requireCharacter();
   const chapters = await getChronicle(character.id);
 
   return (
+    <GamePageFrame>
     <div className="space-y-6">
       <div>
         <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">
@@ -52,5 +54,6 @@ export default async function ChroniclePage() {
         ))}
       </div>
     </div>
+    </GamePageFrame>
   );
 }

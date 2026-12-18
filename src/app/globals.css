@@ -85,3 +85,83 @@ body {
     @apply font-[family-name:var(--font-display)] uppercase tracking-[0.16em];
   }
 }
+
+@keyframes expedition-player-lunge {
+  0%, 100% { transform: translateX(0) scale(1); }
+  34% { transform: translateX(28px) scale(1.035); }
+  55% { transform: translateX(18px) scale(1.015); }
+}
+
+@keyframes expedition-enemy-lunge {
+  0%, 100% { transform: translateX(0) scale(1); }
+  34% { transform: translateX(-28px) scale(1.035); }
+  55% { transform: translateX(-18px) scale(1.015); }
+}
+
+@keyframes expedition-weapon-swing {
+  0%, 100% { transform: rotate(-32deg) translate(0, 0); }
+  35% { transform: rotate(38deg) translate(-9px, 8px); }
+  58% { transform: rotate(58deg) translate(-12px, 4px); }
+}
+
+@keyframes expedition-hit-flash {
+  0%, 100% { filter: brightness(1); }
+  20%, 45% { filter: brightness(2.2) saturate(0.65); }
+}
+
+@keyframes expedition-screen-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes expedition-strike-arc {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-38deg) scale(0.4); }
+  35% { opacity: 1; transform: translate(-50%, -50%) rotate(18deg) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(32deg) scale(1.35); }
+}
+
+.expedition-player-lunge,
+.expedition-enemy-lunge {
+  animation-duration: 430ms;
+  animation-timing-function: cubic-bezier(0.22, 0.75, 0.35, 1);
+}
+
+.expedition-player-lunge { animation-name: expedition-player-lunge; }
+.expedition-enemy-lunge { animation-name: expedition-enemy-lunge; }
+.expedition-weapon-swing { animation: expedition-weapon-swing 430ms cubic-bezier(0.22, 0.75, 0.35, 1); }
+.expedition-hit-flash { animation: expedition-hit-flash 280ms ease-out; }
+.expedition-screen-shake { animation: expedition-screen-shake 180ms ease-out; }
+.expedition-hit-stop .expedition-player-lunge,
+.expedition-hit-stop .expedition-enemy-lunge,
+.expedition-hit-stop .expedition-weapon-swing {
+  animation-play-state: paused;
+}
+
+.expedition-strike-arc {
+  position: absolute;
+  z-index: 20;
+  left: 43%;
+  top: 48%;
+  width: 58%;
+  height: 28%;
+  border: 5px solid transparent;
+  border-top-color: rgba(235, 206, 145, 0.95);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 8px rgba(238, 181, 100, 0.85));
+  animation: expedition-strike-arc 420ms ease-out forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expedition-player-lunge,
+  .expedition-enemy-lunge,
+  .expedition-weapon-swing,
+  .expedition-hit-flash,
+  .expedition-screen-shake,
+  .expedition-strike-arc {
+    animation-duration: 1ms !important;
+  }
+}

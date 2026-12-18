@@ -19,6 +19,7 @@ function toDTO(row: InventoryRow): InventoryItemDTO {
     name: row.item.name,
     slotType: slotTypeForItem(row.item) as ItemSlotType,
     iconPath: row.item.iconUrl ?? "",
+    cardArtPath: row.item.cardArtUrl,
     rarity: row.item.rarity,
     bonuses: bonusesFromItem(row.item),
     tooltip: tooltipFromItem(row.item),

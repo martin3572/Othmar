@@ -284,12 +284,13 @@ export function CharacterPortrait({
   race,
   appearance,
   name,
+  showAppearanceSummary = true,
 }: {
   race: RaceKey;
   appearance: AppearanceValues;
   name: string;
+  showAppearanceSummary?: boolean;
 }) {
-  const raceData = getRace(race);
   const isValkor = race === "VALKOR";
   const skin = pick(SKIN_COLORS, appearance.skinTone, "#8f9798");
   const eye = pick(EYE_COLORS, appearance.eyeColor, "#9dd8ff");
@@ -378,9 +379,11 @@ export function CharacterPortrait({
         <p className="font-[family-name:var(--font-display)] text-lg tracking-wide text-[#f3e9d5] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
           {name.trim() || "Unnamed wanderer"}
         </p>
-        <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#b8ab96]">
-          {raceData.name} ? {labelFor("headShape")} ? {labelFor("eyeColor")}
-        </p>
+        {showAppearanceSummary ? (
+          <p className="mt-1 text-[10px] uppercase tracking-[0.24em] text-[#b8ab96]">
+            {getRace(race).name} ? {labelFor("headShape")} ? {labelFor("eyeColor")}
+          </p>
+        ) : null}
       </div>
     </div>
   );

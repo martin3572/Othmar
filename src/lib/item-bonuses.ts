@@ -34,6 +34,8 @@ export function bonusesFromItem(item: ItemWithRelations): ItemBonus {
     manaBonus: Math.round(flatValue(item, ["mana", "manaBonus"])),
     critBonus:
       flatValue(item, ["crit", "critBonus", "additional_crit_chance"]) + (item.weaponStats?.critChance ?? 0),
+    evasionBonus:
+      flatValue(item, ["evasion", "evasionChance", "evadeChance"]) + (item.armorStats?.evasionChance ?? 0),
   };
 }
 

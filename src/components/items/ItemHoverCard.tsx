@@ -115,7 +115,7 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
       </Region>
 
       {/* Item name, to the right of the level window. */}
-      <Region left={22} top={5.5} width={71} height={12.3} className="items-center pl-[3%] pr-[2%]">
+      <Region left={22} top={6.5} width={71} height={12.3} className="items-center pl-[3%] pr-[2%]">
         <span
           className="truncate font-[family-name:var(--font-display)] text-[12px] font-bold tracking-wide"
           style={{ ...shadow, color: ink }}
@@ -170,35 +170,47 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
         left={6.5}
         top={62.3}
         width={87}
-        height={31.5}
+        height={90}
         className="flex-col overflow-hidden px-[6%] py-[3%]"
       >
-        {tooltip.flavorText ? (
-          <p
-            className="mb-1 border-l pl-2 text-[8px] italic leading-snug text-[#b8ab96]"
-            style={{ borderColor: `${accent}99` }}
-          >
-            {tooltip.flavorText}
-          </p>
-        ) : null}
-        <div className="space-y-0.5 overflow-hidden">
-          {tooltip.lines.slice(0, 7).map((line, index) => (
-            <p key={`${line}-${index}`} className="flex items-start gap-1 text-[8px] leading-snug text-[#d8ccb6]">
-              <span style={{ color: accent }}>·</span>
-              <span>{line}</span>
+        <div 
+          className="transition-all duration-200 ease-out"
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.transform = "scale(1.08)";
+            (e.currentTarget as HTMLElement).style.color = "#fff7e6";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.transform = "scale(1)";
+            (e.currentTarget as HTMLElement).style.color = "";
+          }}
+        >
+          {tooltip.flavorText ? (
+            <p
+              className="mb-1 border-l pl-2 text-[10px] italic leading-snug text-[#b8ab96]"
+              style={{ borderColor: `${accent}99` }}
+            >
+              {tooltip.flavorText}
             </p>
-          ))}
-          {tooltip.perks.slice(0, 3).map((perk) => (
-            <div key={perk.name} className="pt-0.5">
-              <p className="font-[family-name:var(--font-display)] text-[8px] uppercase tracking-[0.12em]" style={{ color: accent }}>
-                {perk.name}
-              </p>
-              <p className="text-[8px] leading-snug text-[#b8ab96]">{perk.description}</p>
-            </div>
-          ))}
-          {!tooltip.lines.length && !tooltip.perks.length ? (
-            <p className="text-[8px] italic text-[#7f7668]">No additional bonuses.</p>
           ) : null}
+          <div className="space-y-0.5 overflow-hidden">
+            {tooltip.lines.slice(0, 7).map((line, index) => (
+              <p key={`${line}-${index}`} className="flex items-start gap-1 text-[12px] leading-snug text-[#d8ccb6]">
+                <span style={{ color: accent }}>·</span>
+                <span>{line}</span>
+              </p>
+            ))}
+            {tooltip.perks.slice(0, 3).map((perk) => (
+              <div key={perk.name} className="pt-0.5">
+                <p className="font-[family-name:var(--font-display)] text-[12px] uppercase tracking-[0.12em]" style={{ color: accent }}>
+                  {perk.name}
+                </p>
+                <p className="text-[10px] leading-snug text-[#b8ab96]">{perk.description}</p>
+              </div>
+            ))}
+            {!tooltip.lines.length && !tooltip.perks.length ? (
+              <p className="text-[10px] italic text-[#7f7668]">No additional bonuses.</p>
+            ) : null}
+          </div>
         </div>
       </Region>
 

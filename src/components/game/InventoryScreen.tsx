@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, useEffect, useLayoutEffect, useRef } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { CharacterPortrait } from "@/components/character/CharacterPreview";
 import { ItemHoverCard } from "@/components/items/ItemHoverCard";
@@ -37,6 +37,7 @@ const SLOT_ICON: Record<string, string> = {
   special1: "✦",
   special2: "✦",
   special3: "✦",
+  special4: "✦",
 };
 
 function slotLabel(id: EquipSlotId): string {
@@ -49,10 +50,57 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
   const [inventory, setInventory] = useState<InventoryItemDTO[]>(initialInventory);
   const [dragging, setDragging] = useState<DragPayload | null>(null);
   const [hoveredItemId, setHoveredItemId] = useState<string | null>(null);
+  const [mouseX, setMouseX] = useState(0);
+  const [mouseY, setMouseY] = useState(0);
+  const [tooltipPosition, setTooltipPosition] = useState({ left: 0, top: 0 });
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMouseX(e.clientX);
+      setMouseY(e.clientY);
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!hoveredItemId || !tooltipRef.current) return;
+
+    const bounds = tooltipRef.current.getBoundingClientRect();
+    const padding = 12;
+    const gap = 20;
+    const right = mouseX + gap;
+    const left = mouseX - bounds.width - gap;
+    const hasRoomRight = right + bounds.width <= window.innerWidth - padding;
+    const hasRoomLeft = left >= padding;
+    const nextLeft = hasRoomRight
+      ? right
+      : hasRoomLeft
+        ? left
+        : Math.max(padding, Math.min(right, window.innerWidth - bounds.width - padding));
+
+    const above = mouseY - bounds.height - gap;
+    const below = mouseY + gap;
+    const hasRoomAbove = above >= padding;
+    const hasRoomBelow = below + bounds.height <= window.innerHeight - padding;
+    const preferredTop = hasRoomAbove
+      ? above
+      : hasRoomBelow
+        ? below
+        : mouseY - bounds.height / 2;
+    const nextTop = Math.max(
+      padding,
+      Math.min(preferredTop, window.innerHeight - bounds.height - padding),
+    );
+
+    setTooltipPosition({ left: nextLeft, top: nextTop });
+  }, [hoveredItemId, mouseX, mouseY]);
+
   const [dragOverSlot, setDragOverSlot] = useState<EquipSlotId | null>(null);
   const [dragOverInventory, setDragOverInventory] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   const allItemsById = useMemo(() => {
     const map = new Map<string, InventoryItemDTO>();
@@ -223,7 +271,7 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
 
   const leftSlots: EquipSlotId[] = ["helmet", "chest", "legs", "boots"];
   const rightSlots: EquipSlotId[] = ["weapon", "shield", "gloves"];
-  const specialSlots: EquipSlotId[] = ["special1", "special2", "special3"];
+  const specialSlots: EquipSlotId[] = ["special1", "special2", "special3", "special4"];
 
   const raceKey: RaceKey = isRaceKey(character.race) ? character.race : "VALKOR";
   const race = getRace(raceKey);
@@ -245,15 +293,15 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
         onDrop={(e) => onDropOnSlot(e, slotId)}
         onDoubleClick={() => item && handleDoubleClickEquipped(item)}
         className={[
-          "group relative flex aspect-square w-full flex-col items-center justify-center rounded-sm border bg-[#0d1118]/70 p-2 transition-all",
+          "group relative mx-auto flex aspect-square w-full max-w-[140px] flex-col items-center justify-center rounded-sm border border-[#746047]/60 bg-gradient-to-br from-[#231e16]/80 via-[#121720]/95 to-[#090c12] p-1 shadow-[inset_0_1px_0_rgba(236,210,157,0.08),inset_0_0_18px_rgba(0,0,0,0.45)] transition-all",
           isOver && canAccept ? "border-bronze bg-bronze/15 shadow-[0_0_0_1px_rgba(197,154,90,0.4),0_0_24px_rgba(197,154,90,0.12)]" : "",
           isHighlighted && !isOver ? "border-bronze/70 shadow-[0_0_0_1px_rgba(197,154,90,0.25),0_0_18px_rgba(197,154,90,0.10)]" : "",
-          !isHighlighted && !isOver ? "border-line/70 hover:border-line" : "",
+          !isHighlighted && !isOver ? "hover:border-bronze/55 hover:shadow-[0_0_20px_rgba(197,154,90,0.10)]" : "",
           dragging && !canAccept ? "opacity-45" : "",
         ].join(" ")}
         title={item ? `${item.name} (double-click to unequip)` : `${slotLabel(slotId)} slot`}
       >
-        <span className="pointer-events-none absolute left-2 top-1 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">
+        <span className="pointer-events-none absolute left-2 top-1 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#c0a26c]">
           {slotLabel(slotId)}
         </span>
         {item ? (
@@ -271,9 +319,9 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
             </span>
           </div>
         ) : (
-          <div className="mt-3 flex flex-col items-center text-[#5f5649]">
-            <span className="text-3xl opacity-40">{SLOT_ICON[slotId] ?? "·"}</span>
-            <span className="mt-2 text-[9px] uppercase tracking-[0.14em] text-[#6d6458]">Empty</span>
+          <div className="mt-3 flex flex-col items-center text-[#a8895a]/60">
+            <span className="text-3xl opacity-50">{SLOT_ICON[slotId] ?? "·"}</span>
+            <span className="mt-2 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.14em] text-[#8d7f6a]">Empty</span>
           </div>
         )}
         {isHighlighted && !item ? (
@@ -295,10 +343,10 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
         onMouseLeave={() => setHoveredItemId((id) => (id === item.id ? null : id))}
         onDoubleClick={() => handleDoubleClickInventory(item)}
         className={[
-          "group relative flex aspect-square cursor-grab flex-col items-center justify-center rounded-sm border bg-[#0d1118]/70 p-2 transition-all active:cursor-grabbing",
+          "group relative flex aspect-square cursor-grab flex-col items-center justify-center rounded-sm border border-[#746047]/60 bg-gradient-to-br from-[#231e16]/80 via-[#121720]/95 to-[#090c12] p-2 shadow-[inset_0_1px_0_rgba(236,210,157,0.08),inset_0_0_18px_rgba(0,0,0,0.45)] transition-all active:cursor-grabbing",
           isActive
             ? "border-bronze/80 bg-bronze/10 shadow-[0_0_0_1px_rgba(197,154,90,0.25),0_0_18px_rgba(197,154,90,0.10)]"
-            : "border-line/70 hover:border-bronze/45 hover:bg-[#141a24]",
+            : "hover:border-bronze/55 hover:shadow-[0_0_20px_rgba(197,154,90,0.10)]",
         ].join(" ")}
         title={`${item.name} - double-click to equip`}
       >
@@ -315,10 +363,10 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.28em] text-[#a8895a]">
-          Armory
+        <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.3em] text-[#c0a26c]">
+          The Armory
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-wide text-[#f3e9d5]">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-[0.12em] text-[#f3e9d5] drop-shadow-[0_2px_12px_rgba(197,154,90,0.18)]">
           Inventory
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#b8ab96]">
@@ -332,17 +380,14 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[260px_minmax(0,1fr)_260px]">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
+      <div className="grid gap-3 xl:grid-cols-[160px_minmax(0,1fr)_440px]">
+        <div className="grid grid-cols-1 gap-2">
           {leftSlots.map(renderSlot)}
         </div>
 
-        <Panel className="flex flex-col p-6 sm:p-7">
+        <Panel className="flex flex-col border-[#806746]/70 bg-[#11130f]/90 p-4 shadow-[0_20px_55px_rgba(0,0,0,0.55)]">
           <div className="text-center">
-            <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.26em] text-[#8d7f6a]">
-              Soul Record <span className="text-bronze/70">/</span> Inventory
-            </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-wide text-[#f3e9d5]">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-wide text-[#f3e9d5]">
               {character.name}
             </h2>
             <p className="mt-1 text-sm text-[#b8ab96]">
@@ -350,28 +395,27 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
             </p>
           </div>
 
-          <div className="mt-5 w-full max-w-[280px] self-center">
-            <CharacterPortrait race={raceKey} appearance={character.appearance} name={character.name} />
+          <div className="mt-2 w-full max-w-[160px] self-center rounded-sm border border-[#806746]/65 bg-[#0b0d12] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.5)]">
+            <CharacterPortrait
+              race={raceKey}
+              appearance={character.appearance}
+              name={character.name}
+              showAppearanceSummary={false}
+            />
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2 text-center">
-              <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.16em] text-[#8d7f6a]">
-                Enemies Killed
-              </p>
-              <p className="mt-1 text-lg font-semibold text-[#c96a5a]">0</p>
-            </div>
-            <div className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2 text-center">
-              <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.16em] text-[#8d7f6a]">
-                Players Killed
-              </p>
-              <p className="mt-1 text-lg font-semibold text-[#8f6bb5]">0</p>
-            </div>
+          <div className="mt-2 flex items-center justify-center gap-5 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.14em] text-[#b8a47f]">
+            <span>
+              Enemies killed <strong className="ml-1 text-[#c96a5a]">0</strong>
+            </span>
+            <span>
+              Players killed <strong className="ml-1 text-[#8f6bb5]">0</strong>
+            </span>
           </div>
 
-          <div className="my-5 h-px bg-gradient-to-r from-transparent via-[#8a6a3f]/50 to-transparent" />
+          <div className="my-3 h-px bg-gradient-to-r from-transparent via-[#a8895a]/65 to-transparent" />
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-3">
             <StatRow label="Attack" value={stats.attack} accent="#e6c87a" />
             <StatRow label="Defense" value={stats.defense} accent="#9db7d4" />
             <StatRow label="Health" value={stats.maxHp} accent="#c96a5a" suffix=" HP" />
@@ -380,9 +424,9 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
             <StatRow label="Speed" value={Math.floor(character.agility * 1.5 + character.luck * 0.3)} accent="#9cc48a" />
           </div>
 
-          <div className="my-5 h-px bg-gradient-to-r from-transparent via-[#8a6a3f]/50 to-transparent" />
+          <div className="my-3 h-px bg-gradient-to-r from-transparent via-[#a8895a]/65 to-transparent" />
 
-          <p className="mb-3 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.22em] text-[#a8895a]">
+          <p className="mb-2 font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.22em] text-[#a8895a]">
             Attributes
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -395,37 +439,49 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
                 ["LCK", character.luck],
               ] as const
             ).map(([label, value]) => (
-              <div key={label} className="rounded-sm border border-line/60 bg-[#0d1118]/60 px-3 py-2 text-center">
-                <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#8d7f6a]">{label}</p>
+              <div key={label} className="rounded-sm border border-[#5c4d38]/65 bg-[#0b0d12]/70 px-2 py-1 text-center shadow-[inset_0_1px_0_rgba(236,210,157,0.04)]">
+                <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#b8a47f]">{label}</p>
                 <p className="mt-1 text-lg font-semibold text-[#efe4ce]">{value}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 rounded-sm border border-dashed border-line/60 bg-[#0d1118]/35 px-4 py-3 text-center text-xs leading-relaxed text-[#8d7f6a]">
-            {isPending ? "Saving changes..." : "Hover an item to see where it belongs. Double-click to equip or unequip."}
-          </div>
         </Panel>
 
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
-          {rightSlots.map(renderSlot)}
-          <div className="col-span-2 grid grid-cols-3 gap-3 xl:col-span-1">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2">
+            {rightSlots.map(renderSlot)}
+            <div
+              aria-disabled="true"
+              className="relative mx-auto flex aspect-square w-full max-w-[140px] flex-col items-center justify-center rounded-sm border border-[#5c4d38]/50 bg-gradient-to-br from-[#1a1712]/75 to-[#0b0d12] p-1 text-[#806746] opacity-65 shadow-[inset_0_1px_0_rgba(236,210,157,0.04)]"
+              title="Mount equipment is not available yet"
+            >
+              <span className="pointer-events-none absolute left-2 top-1 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.18em] text-[#9b8156]">
+                Mount
+              </span>
+              <span className="mt-3 text-3xl opacity-40">♞</span>
+              <span className="mt-2 font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.14em] text-[#806746]">
+                Coming Soon
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-2">
             {specialSlots.map(renderSlot)}
           </div>
         </div>
       </div>
 
-      <Panel className="p-5 sm:p-6">
+      <Panel className="border-[#806746]/70 bg-[#11130f]/85 p-5 shadow-[0_18px_48px_rgba(0,0,0,0.45)] sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
-            <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.24em] text-[#a8895a]">
+            <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.3em] text-[#c0a26c]">
               Pack
             </p>
-            <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold tracking-wide text-[#f0e6d2]">
+            <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold tracking-[0.1em] text-[#f0e6d2]">
               Inventory Slots
             </h2>
           </div>
-          <span className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#8d7f6a]">
+          <span className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.2em] text-[#b8a47f]">
             {inventory.length} / {inventorySlots.length} used
           </span>
         </div>
@@ -448,9 +504,9 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
             ) : (
               <div
                 key={`empty-${idx}`}
-                className="flex aspect-square items-center justify-center rounded-sm border border-line/40 bg-[#0b0f15]/50"
+                className="flex aspect-square items-center justify-center rounded-sm border border-[#5c4d38]/45 bg-gradient-to-br from-[#17150f]/70 to-[#0a0d12] shadow-[inset_0_1px_0_rgba(236,210,157,0.04)]"
               >
-                <span className="text-[10px] text-[#4f473d]">.</span>
+                <span className="font-[family-name:var(--font-display)] text-sm text-[#806746]/50">✦</span>
               </div>
             ),
           )}
@@ -460,7 +516,14 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
       {hoveredItemId ? (() => {
         const hovered = allItemsById.get(hoveredItemId);
         return hovered ? (
-          <div className="pointer-events-none fixed bottom-6 right-6 z-50 hidden w-80 lg:block">
+          <div
+            ref={tooltipRef}
+            className="pointer-events-none fixed z-50 w-80 lg:block"
+            style={{
+              left: `${tooltipPosition.left}px`,
+              top: `${tooltipPosition.top}px`,
+            }}
+          >
             <ItemHoverCard name={hovered.name} iconUrl={hovered.iconPath} tooltip={hovered.tooltip} />
           </div>
         ) : null;
@@ -471,11 +534,11 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
 
 function StatRow({ label, value, accent, suffix = "" }: { label: string; value: number; accent: string; suffix?: string }) {
   return (
-    <div className="flex items-center justify-between rounded-sm border border-line/70 bg-[#0d1118]/70 px-4 py-3">
+    <div className="flex items-center justify-between rounded-sm border border-[#5c4d38]/70 bg-[#0b0d12]/75 px-3 py-2 shadow-[inset_0_1px_0_rgba(236,210,157,0.05)]">
       <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#8d7f6a]">
         {label}
       </p>
-      <p className="text-xl font-semibold" style={{ color: accent }}>
+      <p className="text-lg font-semibold" style={{ color: accent }}>
         {value}
         {suffix ? <span className="ml-1 text-[11px] font-normal text-[#a89b88]">{suffix}</span> : null}
       </p>
