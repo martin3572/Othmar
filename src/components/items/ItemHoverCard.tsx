@@ -71,8 +71,6 @@ function StatWindow({ stat }: { stat: ItemTooltipStat }) {
 export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props) {
   const frame = RARITY_IMAGE[tooltip.rarity] ?? RARITY_IMAGE.basic;
   const accent = tooltip.tierColor;
-  const ink = "#fff7e6";
-  const shadow = { textShadow: "0 1px 2px #000, 0 0 6px rgba(0,0,0,0.95)" } as const;
 
   const durability =
     tooltip.durability > 0 ? `${tooltip.durability}/${tooltip.durability}` : "Indestructible";
@@ -107,7 +105,7 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
       <Region left={8} top={5.5} width={14} height={12.3} className="items-center justify-center">
         <span
           className="font-[family-name:var(--font-display)] text-[16px] font-bold leading-none"
-          style={{ ...shadow, color: ink, transform: "translateY(-4px)" }}
+          style={{ ...TEXT_SHADOW, color: INK, transform: "translateY(-4px)" }}
         >
           {tooltip.requiredLevel}
         </span>
@@ -117,7 +115,7 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
       <Region left={22} top={6.5} width={71} height={12.3} className="items-center pl-[3%] pr-[2%]">
         <span
           className="truncate font-[family-name:var(--font-display)] text-[12px] font-bold tracking-wide"
-          style={{ ...shadow, color: ink }}
+          style={{ ...TEXT_SHADOW, color: INK }}
         >
           {name || "Untitled item"}
         </span>
@@ -127,7 +125,7 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
       <Region left={8} top={18} width={84} height={4} className="items-center justify-center">
         <span
           className="truncate font-[family-name:var(--font-display)] text-[9px] font-bold uppercase tracking-[0.15em]"
-          style={{ ...shadow, color: accent }}
+          style={{ ...TEXT_SHADOW, color: accent }}
         >
           {tooltip.tier} · {tooltip.itemType}
         </span>
@@ -185,15 +183,19 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
         >
           {tooltip.flavorText ? (
             <p
-              className="mb-1 border-l pl-2 text-[10px] italic leading-snug text-[#b8ab96]"
-              style={{ borderColor: `${accent}99` }}
+              className="mb-1 border-l pl-2 text-[11px] italic leading-snug"
+              style={{ borderColor: `${accent}99`, color: SOFT_INK, ...TEXT_SHADOW }}
             >
               {tooltip.flavorText}
             </p>
           ) : null}
           <div className="space-y-0.5 overflow-hidden">
             {tooltip.lines.slice(0, 7).map((line, index) => (
-              <p key={`${line}-${index}`} className="flex items-start gap-1 text-[12px] leading-snug text-[#d8ccb6]">
+              <p
+                key={`${line}-${index}`}
+                className="flex items-start gap-1 text-[12px] leading-snug"
+                style={{ color: INK, ...TEXT_SHADOW }}
+              >
                 <span style={{ color: accent }}>·</span>
                 <span>{line}</span>
               </p>
@@ -203,11 +205,15 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
                 <p className="font-[family-name:var(--font-display)] text-[12px] uppercase tracking-[0.12em]" style={{ color: accent }}>
                   {perk.name}
                 </p>
-                <p className="text-[10px] leading-snug text-[#b8ab96]">{perk.description}</p>
+                <p className="text-[11px] leading-snug" style={{ color: SOFT_INK, ...TEXT_SHADOW }}>
+                  {perk.description}
+                </p>
               </div>
             ))}
             {!tooltip.lines.length && !tooltip.perks.length ? (
-              <p className="text-[10px] italic text-[#7f7668]">No additional bonuses.</p>
+              <p className="text-[11px] italic" style={{ color: SOFT_INK, ...TEXT_SHADOW }}>
+                No additional bonuses.
+              </p>
             ) : null}
           </div>
         </div>
@@ -215,11 +221,11 @@ export function ItemHoverCard({ name, iconUrl, tooltip, className = "" }: Props)
 
       {/* Centered footer: durability and price. */}
       <Region left={6.5} top={94.1} width={87} height={5.1} className="items-center justify-center gap-3 whitespace-nowrap">
-        <span className="font-[family-name:var(--font-display)] text-[8px] tracking-[0.06em] text-[#d8ccb6]" style={shadow}>
+        <span className="font-[family-name:var(--font-display)] text-[9px] tracking-[0.06em]" style={{ ...TEXT_SHADOW, color: INK }}>
           Durability <span style={{ color: accent }}>{durability}</span>
         </span>
-        <span className="text-[8px] text-[#7f7668]">·</span>
-        <span className="font-[family-name:var(--font-display)] text-[8px] tracking-[0.06em] text-[#d8ccb6]" style={shadow}>
+        <span className="text-[9px]" style={{ color: SOFT_INK }}>·</span>
+        <span className="font-[family-name:var(--font-display)] text-[9px] tracking-[0.06em]" style={{ ...TEXT_SHADOW, color: INK }}>
           Buy <span style={{ color: accent }}>{buyPrice}</span> · Sell <span style={{ color: accent }}>{sellPrice}</span>
         </span>
       </Region>

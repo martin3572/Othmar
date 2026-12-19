@@ -1077,7 +1077,7 @@ async function resolveExpeditionInTransaction(
     attack: playerStats.attack,
     weaponName: weapon?.name ?? null,
     weaponImagePath:
-      weapon?.iconPath || weapon?.cardArtPath || "/assets/weapons/basic_battle_axe.png",
+      weapon?.iconPath || weapon?.cardArtPath || "/assets/weapons/axe1.png",
   };
   const result: ExpeditionResult = {
     victory: battle.victory,

@@ -140,7 +140,7 @@ const items: SeedItem[] = [
     subcategory: "two_hand",
     rarity: "common",
     inventorySlots: 1,
-    iconPath: "/assets/weapons/basic_battle_axe.png",
+    iconPath: "/assets/weapons/axe1.png",
     weapon: { damageMin: 10, damageMax: 14, damageType: "slash", attackSpeed: 1.1, critChance: 1 },
   },
   {
@@ -211,7 +211,7 @@ const items: SeedItem[] = [
     durability: 150,
     buyPriceMinor: 480,
     sellPriceMinor: 120,
-    iconPath: "/assets/weapons/worn_double_bitted_axe.png",
+    iconPath: "/assets/weapons/axe2.png",
     weapon: { damageMin: 12, damageMax: 19, damageType: "slash", attackSpeed: 1.15, critChance: 3 },
     modifiers: [
       { statKey: "strength", valueType: "flat", value: 2, scope: "equipped" },

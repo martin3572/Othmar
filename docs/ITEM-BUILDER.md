@@ -416,7 +416,7 @@ Server flow: `requireRole('admin')` → validate `CreateItemInput` + category co
   slug: 'worn-double-bitted-axe', name: 'Worn Double-Bitted Axe', category: 'weapon',
   type: 'axe', subcategory: 'two_hand', rarity: 'common', requiredLevel: 1,
   inventorySlots: 2, maxStackSize: 1, currencyCode: 'COP', buyPriceMinor: 480, sellPriceMinor: 120,
-  status: 'published', iconUrl: '/assets/weapons/worn_double_bitted_axe.png',
+  status: 'published', iconUrl: '/assets/weapons/axe2.png',
   weaponStats: { damageMin: 12, damageMax: 19, damageType: 'slash', attackSpeed: 1.15, critChance: 3 },
   modifiers: [
     { statKey: 'strength', valueType: 'flat', value: 2, scope: 'equipped' },

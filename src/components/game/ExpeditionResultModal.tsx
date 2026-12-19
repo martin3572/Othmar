@@ -22,7 +22,7 @@ import type {
 import type { AppearanceValues } from "@/lib/appearance";
 
 const WOLF_IMAGE = "/assets/enemies/wolf.jpeg";
-const BATTLE_AXE_IMAGE = "/assets/weapons/basic_battle_axe.png";
+const BATTLE_AXE_IMAGE = "/assets/weapons/axe1.png";
 const DEFAULT_APPEARANCE: AppearanceValues = {
   headShape: "balanced",
   eyeColor: "ice-blue",

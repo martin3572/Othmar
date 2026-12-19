@@ -1,0 +1,1214 @@
+[
+  {
+    "id_key": "weapon_axe1_lv01",
+    "name": "Keen Worn Battle Axe of Defense",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe1.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 11.5,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.38,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defense",
+      "valueType": "flat",
+      "value": 2.15,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 1.9,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "common",
+    "variant_key": "axe1|crit:flat:0.38:equipped|defense:flat:2.15:equipped|attack:flat:1.9:equipped"
+  },
+  {
+    "id_key": "weapon_bow1_lv01",
+    "name": "Keen Worn Yew Bow of HP",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow1.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 8.5,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.38,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hp",
+      "valueType": "flat",
+      "value": 9,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 1.03,
+        "scope": "on_hit"
+      }
+    ],
+    "rarity": "common",
+    "variant_key": "bow1|crit:flat:0.38:equipped|hp:flat:9:equipped|additional_crit_chance:percent_add:1.03:on_hit"
+  },
+  {
+    "id_key": "weapon_staff1_lv02",
+    "name": "Keen Worn Ash Staff of Mana",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff1.png",
+    "required_level": 2,
+    "tier": 1,
+    "base_damage": 9.3,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.46,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 8.9,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 8.4,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "common",
+    "variant_key": "staff1|crit:flat:0.46:equipped|mana:flat:8.9:equipped|manaBonus:flat:8.4:equipped"
+  },
+  {
+    "id_key": "weapon_sword0_lv02",
+    "name": "Ashforged Longsword of Mana",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword0.png",
+    "required_level": 2,
+    "tier": 1,
+    "base_damage": 11.7,
+    "prefix_bonus": null,
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 8.9,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 1.6,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "common",
+    "variant_key": "sword0|mana:flat:8.9:equipped|defenseBonus:flat:1.6:equipped"
+  },
+  {
+    "id_key": "weapon_sword1_lv03",
+    "name": "Keen Duskiron Falchion of Attack",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword1.png",
+    "required_level": 3,
+    "tier": 1,
+    "base_damage": 13.9,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.54,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attackBonus",
+      "valueType": "flat",
+      "value": 3.45,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 1.95,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "common",
+    "variant_key": "sword1|crit:flat:0.54:equipped|attackBonus:flat:3.45:equipped|defenseBonus:flat:1.95:equipped"
+  },
+  {
+    "id_key": "weapon_axe2_lv04",
+    "name": "Precise Rustbitten Hatchet of HP",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe2.png",
+    "required_level": 4,
+    "tier": 2,
+    "base_damage": 20.5,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 2.28,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hpBonus",
+      "valueType": "flat",
+      "value": 20,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 3.8,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "axe2|additional_crit_chance:percent_add:2.28:equipped|hpBonus:flat:20:equipped|attack:flat:3.8:equipped"
+  },
+  {
+    "id_key": "weapon_axe3_lv04",
+    "name": "Keen Beastcleaver Axe of Attack",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe3.png",
+    "required_level": 4,
+    "tier": 2,
+    "base_damage": 20.5,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.72,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attack",
+      "valueType": "flat",
+      "value": 4.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defense",
+        "valueType": "flat",
+        "value": 2.9,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "axe3|crit:flat:0.72:equipped|attack:flat:4.6:equipped|defense:flat:2.9:equipped"
+  },
+  {
+    "id_key": "weapon_axe4_lv05",
+    "name": "Keen Ironwood Splitter of HP",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe4.png",
+    "required_level": 5,
+    "tier": 2,
+    "base_damage": 23,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 1.3,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hp",
+      "valueType": "flat",
+      "value": 23,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 4.3,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "axe4|critBonus:flat:1.3:equipped|hp:flat:23:equipped|attack:flat:4.3:equipped"
+  },
+  {
+    "id_key": "weapon_bow2_lv05",
+    "name": "Precise Ashen Shortbow of Defense",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow2.png",
+    "required_level": 5,
+    "tier": 2,
+    "base_damage": 17.6,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 2.5,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defense",
+      "valueType": "flat",
+      "value": 5.25,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 2,
+        "scope": "on_hit"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "bow2|additional_crit_chance:percent_add:2.5:equipped|defense:flat:5.25:equipped|additional_crit_chance:percent_add:2:on_hit"
+  },
+  {
+    "id_key": "weapon_bow3_lv06",
+    "name": "Keen Brierstring Bow of Mana",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow3.png",
+    "required_level": 6,
+    "tier": 2,
+    "base_damage": 19.5,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.88,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 19.2,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 2.18,
+        "scope": "on_hit"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "bow3|crit:flat:0.88:equipped|mana:flat:19.2:equipped|additional_crit_chance:percent_add:2.18:on_hit"
+  },
+  {
+    "id_key": "weapon_bow4_lv06",
+    "name": "Keen Mirewatch Longbow of Attack",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow4.png",
+    "required_level": 6,
+    "tier": 2,
+    "base_damage": 19.5,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 1.42,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attackBonus",
+      "valueType": "flat",
+      "value": 5.9,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 2.18,
+        "scope": "on_hit"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "bow4|critBonus:flat:1.42:equipped|attackBonus:flat:5.9:equipped|additional_crit_chance:percent_add:2.18:on_hit"
+  },
+  {
+    "id_key": "weapon_staff2_lv07",
+    "name": "Precise Cinderglass Staff of Health",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff2.png",
+    "required_level": 7,
+    "tier": 2,
+    "base_damage": 19.8,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 2.94,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "health",
+      "valueType": "flat",
+      "value": 28.2,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 19.8,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "staff2|additional_crit_chance:percent_add:2.94:equipped|health:flat:28.2:equipped|manaBonus:flat:19.8:equipped"
+  },
+  {
+    "id_key": "weapon_staff3_lv07",
+    "name": "Keen Mireward Staff of Defense",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff3.png",
+    "required_level": 7,
+    "tier": 2,
+    "base_damage": 19.8,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 0.96,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defenseBonus",
+      "valueType": "flat",
+      "value": 6.55,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 19.8,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "staff3|crit:flat:0.96:equipped|defenseBonus:flat:6.55:equipped|manaBonus:flat:19.8:equipped"
+  },
+  {
+    "id_key": "weapon_staff4_lv08",
+    "name": "Keen Runeworn Staff of Mana",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff4.png",
+    "required_level": 8,
+    "tier": 2,
+    "base_damage": 21.6,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 1.66,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "manaBonus",
+      "valueType": "flat",
+      "value": 23.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 3.4,
+        "scope": "passive_perk"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "staff4|critBonus:flat:1.66:equipped|manaBonus:flat:23.6:equipped|defenseBonus:flat:3.4:passive_perk"
+  },
+  {
+    "id_key": "weapon_sword2_lv08",
+    "name": "Precise Mireglass Saber of HP",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword2.png",
+    "required_level": 8,
+    "tier": 2,
+    "base_damage": 26.4,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 3.16,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hpBonus",
+      "valueType": "flat",
+      "value": 32,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 4,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "sword2|additional_crit_chance:percent_add:3.16:equipped|hpBonus:flat:32:equipped|defenseBonus:flat:4:equipped"
+  },
+  {
+    "id_key": "weapon_sword3_lv09",
+    "name": "Keen Cinderbound Rapier of Attack",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword3.png",
+    "required_level": 9,
+    "tier": 2,
+    "base_damage": 28.6,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 1.12,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attack",
+      "valueType": "flat",
+      "value": 7.85,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 4.35,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "sword3|crit:flat:1.12:equipped|attack:flat:7.85:equipped|defenseBonus:flat:4.35:equipped"
+  },
+  {
+    "id_key": "weapon_sword4_lv09",
+    "name": "Keen Gravewake Claymore of HP",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword4.png",
+    "required_level": 9,
+    "tier": 2,
+    "base_damage": 28.6,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 1.78,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hp",
+      "valueType": "flat",
+      "value": 35,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 4.35,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "uncommon",
+    "variant_key": "sword4|critBonus:flat:1.78:equipped|hp:flat:35:equipped|defenseBonus:flat:4.35:equipped"
+  },
+  {
+    "id_key": "weapon_axe5_lv10",
+    "name": "Keen Emberhead Axe of Health",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe5.png",
+    "required_level": 10,
+    "tier": 3,
+    "base_damage": 37,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 1.3,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "health",
+      "valueType": "flat",
+      "value": 38.4,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 7.2,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defense",
+        "valueType": "flat",
+        "value": 5.05,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "axe5|crit:flat:1.3:equipped|health:flat:38.4:equipped|attack:flat:7.2:equipped|defense:flat:5.05:equipped"
+  },
+  {
+    "id_key": "weapon_axe6_lv10",
+    "name": "Keen Bonebind Axe of Defense",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe6.png",
+    "required_level": 10,
+    "tier": 3,
+    "base_damage": 37,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 2.05,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defenseBonus",
+      "valueType": "flat",
+      "value": 9,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 7.2,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defense",
+        "valueType": "flat",
+        "value": 5.05,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "axe6|critBonus:flat:2.05:equipped|defenseBonus:flat:9:equipped|attack:flat:7.2:equipped|defense:flat:5.05:equipped"
+  },
+  {
+    "id_key": "weapon_axe7_lv11",
+    "name": "Precise Gravehex Maul of Mana",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe7.png",
+    "required_level": 11,
+    "tier": 3,
+    "base_damage": 39.5,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 4.12,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "manaBonus",
+      "valueType": "flat",
+      "value": 31.7,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 7.7,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defense",
+        "valueType": "flat",
+        "value": 5.35,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "axe7|additional_crit_chance:percent_add:4.12:equipped|manaBonus:flat:31.7:equipped|attack:flat:7.7:equipped|defense:flat:5.35:equipped"
+  },
+  {
+    "id_key": "weapon_bow5_lv11",
+    "name": "Keen Sunken Reed Bow of HP",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow5.png",
+    "required_level": 11,
+    "tier": 3,
+    "base_damage": 30.5,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 1.38,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hpBonus",
+      "valueType": "flat",
+      "value": 43,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 3.33,
+        "scope": "on_hit"
+      },
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 19.3,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "bow5|crit:flat:1.38:equipped|hpBonus:flat:43:equipped|additional_crit_chance:percent_add:3.33:on_hit|manaBonus:flat:19.3:equipped"
+  },
+  {
+    "id_key": "weapon_bow6_lv12",
+    "name": "Keen Cinderlit Bow of Attack",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow6.png",
+    "required_level": 12,
+    "tier": 3,
+    "base_damage": 32.4,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 2.29,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attack",
+      "valueType": "flat",
+      "value": 10.3,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 3.51,
+        "scope": "on_hit"
+      },
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 20.6,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "bow6|critBonus:flat:2.29:equipped|attack:flat:10.3:equipped|additional_crit_chance:percent_add:3.51:on_hit|manaBonus:flat:20.6:equipped"
+  },
+  {
+    "id_key": "weapon_bow7_lv12",
+    "name": "Precise Nullgard Recurve of HP",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow7.png",
+    "required_level": 12,
+    "tier": 3,
+    "base_damage": 32.4,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 4.34,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hp",
+      "valueType": "flat",
+      "value": 46,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 3.51,
+        "scope": "on_hit"
+      },
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 20.6,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "bow7|additional_crit_chance:percent_add:4.34:equipped|hp:flat:46:equipped|additional_crit_chance:percent_add:3.51:on_hit|manaBonus:flat:20.6:equipped"
+  },
+  {
+    "id_key": "weapon_staff5_lv13",
+    "name": "Keen Gravecall Staff of Defense",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff5.png",
+    "required_level": 13,
+    "tier": 3,
+    "base_damage": 32.1,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 1.54,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defense",
+      "valueType": "flat",
+      "value": 10.95,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 33.2,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 4.95,
+        "scope": "passive_perk"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "staff5|crit:flat:1.54:equipped|defense:flat:10.95:equipped|manaBonus:flat:33.2:equipped|defenseBonus:flat:4.95:passive_perk"
+  },
+  {
+    "id_key": "weapon_staff6_lv13",
+    "name": "Keen Sunken Reliquary of Mana",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff6.png",
+    "required_level": 13,
+    "tier": 3,
+    "base_damage": 32.1,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 2.41,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 36.1,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 33.2,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 4.95,
+        "scope": "passive_perk"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "staff6|critBonus:flat:2.41:equipped|mana:flat:36.1:equipped|manaBonus:flat:33.2:equipped|defenseBonus:flat:4.95:passive_perk"
+  },
+  {
+    "id_key": "weapon_staff7_lv14",
+    "name": "Precise Nullward Staff of Attack",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff7.png",
+    "required_level": 14,
+    "tier": 3,
+    "base_damage": 33.9,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 4.78,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attackBonus",
+      "valueType": "flat",
+      "value": 11.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 35.2,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 5.2,
+        "scope": "passive_perk"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "staff7|additional_crit_chance:percent_add:4.78:equipped|attackBonus:flat:11.6:equipped|manaBonus:flat:35.2:equipped|defenseBonus:flat:5.2:passive_perk"
+  },
+  {
+    "id_key": "weapon_sword5_lv14",
+    "name": "Keen Sunken Vow Blade of Health",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword5.png",
+    "required_level": 14,
+    "tier": 3,
+    "base_damage": 41.1,
+    "prefix_bonus": {
+      "statKey": "crit",
+      "valueType": "flat",
+      "value": 1.62,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "health",
+      "valueType": "flat",
+      "value": 49.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 6.4,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hp",
+        "valueType": "flat",
+        "value": 34,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "sword5|crit:flat:1.62:equipped|health:flat:49.6:equipped|defenseBonus:flat:6.4:equipped|hp:flat:34:equipped"
+  },
+  {
+    "id_key": "weapon_sword6_lv15",
+    "name": "Keen Nullgard Greatsword of Defense",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword6.png",
+    "required_level": 15,
+    "tier": 3,
+    "base_damage": 43.3,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 2.65,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defenseBonus",
+      "valueType": "flat",
+      "value": 12.25,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "hp",
+        "valueType": "flat",
+        "value": 36,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "sword6|critBonus:flat:2.65:equipped|defenseBonus:flat:12.25:equipped|hp:flat:36:equipped"
+  },
+  {
+    "id_key": "weapon_sword7_lv15",
+    "name": "Precise Vesperfall Edge of Mana",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword7.png",
+    "required_level": 15,
+    "tier": 3,
+    "base_damage": 43.3,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 5,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "manaBonus",
+      "valueType": "flat",
+      "value": 40.5,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 6.75,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hp",
+        "valueType": "flat",
+        "value": 36,
+        "scope": "equipped"
+      }
+    ],
+    "rarity": "rare",
+    "variant_key": "sword7|additional_crit_chance:percent_add:5:equipped|manaBonus:flat:40.5:equipped|defenseBonus:flat:6.75:equipped|hp:flat:36:equipped"
+  },
+  {
+    "id_key": "weapon_axe8_lv16",
+    "name": "Keen Cinderfall Axe of Defense",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe8.png",
+    "required_level": 16,
+    "tier": 4,
+    "base_damage": 53.5,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 2.92,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "defense",
+      "valueType": "flat",
+      "value": 13.4,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 10.6,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 48.8,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "axe8|critBonus:flat:2.92:equipped|defense:flat:13.4:equipped|attack:flat:10.6:equipped|hpBonus:flat:48.8:expedition"
+  },
+  {
+    "id_key": "weapon_axe9_lv17",
+    "name": "Precise Duskrend Waraxe of Mana",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe9.png",
+    "required_level": 17,
+    "tier": 4,
+    "base_damage": 56,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 5.74,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 46.4,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "attack",
+        "valueType": "flat",
+        "value": 11.1,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defense",
+        "valueType": "flat",
+        "value": 7.5,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 51.2,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "axe9|additional_crit_chance:percent_add:5.74:equipped|mana:flat:46.4:equipped|attack:flat:11.1:equipped|defense:flat:7.5:equipped|hpBonus:flat:51.2:expedition"
+  },
+  {
+    "id_key": "weapon_bow8_lv18",
+    "name": "Keen Dawnstrung Bow of Mana",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow8.png",
+    "required_level": 18,
+    "tier": 4,
+    "base_damage": 45.3,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 3.16,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "mana",
+      "valueType": "flat",
+      "value": 48.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "additional_crit_chance",
+        "valueType": "percent_add",
+        "value": 4.84,
+        "scope": "on_hit"
+      },
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 29.4,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 53.6,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "bow8|critBonus:flat:3.16:equipped|mana:flat:48.6:equipped|additional_crit_chance:percent_add:4.84:on_hit|manaBonus:flat:29.4:equipped|hpBonus:flat:53.6:expedition"
+  },
+  {
+    "id_key": "weapon_staff8_lv18",
+    "name": "Keen Dawnoracle Staff of Health",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff8.png",
+    "required_level": 18,
+    "tier": 4,
+    "base_damage": 42.6,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 3.16,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "health",
+      "valueType": "flat",
+      "value": 62.6,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "manaBonus",
+        "valueType": "flat",
+        "value": 44.6,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 6.5,
+        "scope": "passive_perk"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 53.6,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "staff8|critBonus:flat:3.16:equipped|health:flat:62.6:equipped|manaBonus:flat:44.6:equipped|defenseBonus:flat:6.5:passive_perk|hpBonus:flat:53.6:expedition"
+  },
+  {
+    "id_key": "weapon_sword8_lv19",
+    "name": "Keen Dawnsteel Saber of Attack",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword8.png",
+    "required_level": 19,
+    "tier": 4,
+    "base_damage": 53.6,
+    "prefix_bonus": {
+      "statKey": "critBonus",
+      "valueType": "flat",
+      "value": 3.28,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "attackBonus",
+      "valueType": "flat",
+      "value": 15.35,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 8.45,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hp",
+        "valueType": "flat",
+        "value": 45,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 56,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "sword8|critBonus:flat:3.28:equipped|attackBonus:flat:15.35:equipped|defenseBonus:flat:8.45:equipped|hp:flat:45:equipped|hpBonus:flat:56:expedition"
+  },
+  {
+    "id_key": "weapon_sword9_lv20",
+    "name": "Precise Unremembered Blade of HP",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword9.png",
+    "required_level": 20,
+    "tier": 4,
+    "base_damage": 55.8,
+    "prefix_bonus": {
+      "statKey": "additional_crit_chance",
+      "valueType": "percent_add",
+      "value": 6.4,
+      "scope": "equipped"
+    },
+    "primary_bonus": {
+      "statKey": "hpBonus",
+      "valueType": "flat",
+      "value": 72,
+      "scope": "equipped"
+    },
+    "secondary_bonuses": [
+      {
+        "statKey": "defenseBonus",
+        "valueType": "flat",
+        "value": 8.8,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hp",
+        "valueType": "flat",
+        "value": 47,
+        "scope": "equipped"
+      },
+      {
+        "statKey": "hpBonus",
+        "valueType": "flat",
+        "value": 58.4,
+        "scope": "expedition"
+      }
+    ],
+    "rarity": "epic",
+    "variant_key": "sword9|additional_crit_chance:percent_add:6.4:equipped|hpBonus:flat:72:equipped|defenseBonus:flat:8.8:equipped|hp:flat:47:equipped|hpBonus:flat:58.4:expedition"
+  }
+]

@@ -6,7 +6,7 @@ export const ENEMY_IMAGES = [
 ] as const;
 
 export const ENEMY_WEAPON_IMAGES = [
-  { label: "Basic Battle Axe", path: "/assets/weapons/basic_battle_axe.png" },
+  { label: "Basic Battle Axe", path: "/assets/weapons/axe1.png" },
 ] as const;
 
 export const ENEMY_KINDS = ["beast", "humanoid"] as const;

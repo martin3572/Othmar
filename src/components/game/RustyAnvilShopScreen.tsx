@@ -41,7 +41,7 @@ function rarityColor(rarity: string): string {
 }
 
 function ItemArtwork({ item, size = "large" }: { item: InventoryItemDTO; size?: "small" | "large" }) {
-  const iconPath = item.iconPath || "/assets/weapons/basic_battle_axe.png";
+  const iconPath = item.iconPath || "/assets/weapons/axe1.png";
   const sizeClass = size === "large" ? "h-24 w-24" : "h-12 w-12";
 
   return (
