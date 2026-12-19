@@ -392,7 +392,7 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
               {character.name}
             </h2>
             <p className="mt-1 text-sm text-[#b8ab96]">
-              Rank {character.level} <span className="text-[#7f7668]">·</span> {race.name}
+              Level {character.level} <span className="text-[#7f7668]">·</span> {race.name}
             </p>
           </div>
 

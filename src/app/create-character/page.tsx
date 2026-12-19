@@ -5,7 +5,7 @@ import { CreateCharacterForm } from "@/components/character/CreateCharacterForm"
 import { Panel } from "@/components/ui/Panel";
 import { requireUser } from "@/lib/auth";
 import { WORLD_SUBTITLE, WORLD_TITLE } from "@/lib/lore";
-const heroImage = "/assets/world/ComfyUI_00053_.png";
+const heroImage = "/assets/world/cinderwall.jpg";
 
 export default async function CreateCharacterPage() {
   const user = await requireUser();

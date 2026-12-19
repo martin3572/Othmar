@@ -431,7 +431,7 @@ export function ExpeditionResultModal({ expedition, onAcknowledge }: Props) {
                     <RewardBreakdown
                       label="Stat points"
                       value={`+${rewards.statPointsAwarded}`}
-                      detail={`${rewards.unspentStatPointsAfter ?? rewards.statPointsAwarded} unspent now in Sanctum · already credited`}
+                      detail={`${rewards.unspentStatPointsAfter ?? rewards.statPointsAwarded} unspent now in Character section · already credited`}
                     />
                   ) : null}
                   {rewards.echoShards ? (

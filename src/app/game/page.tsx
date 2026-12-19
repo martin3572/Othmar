@@ -39,7 +39,7 @@ export default async function GameOverviewPage() {
                 {character.name}
               </h2>
               <p className="mt-2 text-sm text-[#c8baa3]">
-                Rank {character.level} · {race.name}
+                Level {character.level} · {race.name}
               </p>
               <p className="mt-3 text-sm italic leading-relaxed text-[#a89b88]">“{race.worldview}”</p>
             </div>

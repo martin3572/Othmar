@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-const heroImage = "/assets/world/ComfyUI_00053_.png";
+const heroImage = "/assets/world/cinderwall.jpg";
 import { getCurrentUser } from "@/lib/auth";
 import { INTRO_PARAGRAPHS, WORLD_SUBTITLE, WORLD_TITLE } from "@/lib/lore";
 

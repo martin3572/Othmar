@@ -9,7 +9,7 @@ export function TopBar({ character, isAdmin = false }: { character: Character; i
   const xpRequired = xpRequiredForLevel(character.level);
   const atLevelCap = character.level >= MAX_CHARACTER_LEVEL;
   const xpPercent = atLevelCap ? 100 : Math.min(100, (character.xp / xpRequired) * 100);
-  const xpLabel = atLevelCap ? "MAX RANK" : `${character.xp} / ${xpRequired} XP`;
+  const xpLabel = atLevelCap ? "MAX LEVEL" : `${character.xp} / ${xpRequired} XP`;
 
   return (
     <header className="border-b border-line/80 bg-[#10151d]/90 px-6 py-3 backdrop-blur">
@@ -38,7 +38,7 @@ export function TopBar({ character, isAdmin = false }: { character: Character; i
 
         <div className="min-w-[180px] flex-1">
           <div className="mb-1 flex justify-between font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#b8ab96]">
-            <span>Rank {character.level}</span>
+            <span>Level {character.level}</span>
             <span>{xpLabel}</span>
           </div>
           <div

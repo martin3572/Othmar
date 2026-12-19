@@ -64,7 +64,7 @@ Preserve these existing conventions:
 
 ## Navigation
 
-- Keep the top bar for identity, rank, XP, gold, Ash Seals, map access, admin access, and logout.
+- Keep the top bar for identity, level, XP, gold, Ash Seals, map access, admin access, and logout.
 - Keep the left/sidebar navigation for major game areas.
 - On mobile, collapse the sidebar into a compact two-column or equivalent touch-friendly layout.
 - Preserve route and sidebar context during loading and errors.
@@ -101,7 +101,7 @@ Never display a success state before the mutation succeeds.
 
 ## UI names
 
-- “Sanctum” is the character overview.
+- “Character” is the character overview.
 - “Inventory” is the player inventory and equipment screen.
 - “Expeditions” is large-scale PvE travel and timed runs.
 - “Arena” is PvP competition.
@@ -364,7 +364,7 @@ PvE:
 PvP:
 
 - verify level and PvP-kill requirements server-side;
-- separate rank, arena rating, and total PvP kills;
+- separate level, arena rating, and total PvP kills;
 - no PvP reward or kill count may be client-supplied;
 - arena outcomes must prevent duplicate and retroactive counting.
 - PvP zones must clearly separate safe hubs, contested areas, and kill arenas.

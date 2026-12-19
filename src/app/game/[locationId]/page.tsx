@@ -5,15 +5,15 @@ import { getExpeditionQueueState } from "@/lib/expeditions";
 import { VESPERFALL_DISTRICTS } from "@/lib/vesperfall-districts";
 
 const LOCATION_DATA: Record<number, { name: string; image: string }> = {
-  1: { name: "Vesperfall", image: "/assets/world/vesperfall.png" },
-  2: { name: "Mirewatch", image: "/assets/world/mirewatch.png" },
-  3: { name: "Nullgard", image: "/assets/world/nullgard.png" },
-  4: { name: "Pit of Oaths", image: "/assets/world/pit_of_oaths.png" },
-  5: { name: "Sunken Vaults", image: "/assets/world/sunken_vaults.png" },
-  6: { name: "Othmar’s Spire", image: "/assets/world/ComfyUI_00053_.png" },
-  7: { name: "Cinderwall", image: "/assets/world/cinderwall.png" },
-  8: { name: "Duskrend", image: "/assets/world/ComfyUI_00053_.png" },
-  9: { name: "Voidreach", image: "/assets/world/voidreach.png" },
+  1: { name: "Vesperfall", image: "/assets/world/vesperfall.jpg" },
+  2: { name: "Mirewatch", image: "/assets/world/mirewatch.jpg" },
+  3: { name: "Nullgard", image: "/assets/world/nullgard.jpg" },
+  4: { name: "Pit of Oaths", image: "/assets/world/pit_of_oaths.jpg" },
+  5: { name: "Sunken Vaults", image: "/assets/world/sunken_vaults.jpg" },
+  6: { name: "Othmar’s Spire", image: "" },
+  7: { name: "Cinderwall", image: "/assets/world/cinderwall.jpg" },
+  8: { name: "Duskrend", image: "" },
+  9: { name: "Voidreach", image: "" },
 };
 
 export default async function LocationMapPage({ params }: { params: Promise<{ locationId: string }> }) {

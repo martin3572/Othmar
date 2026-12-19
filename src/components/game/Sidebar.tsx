@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const items = [
-  { href: "/game", label: "Sanctum", rune: "I" },
+  { href: "/game", label: "Character", rune: "I" },
   { href: "/game/inventory", label: "Inventory", rune: "II" },
   { href: "/game/expeditions", label: "Expeditions", rune: "III" },
   { href: "/game/arena", label: "Arena", rune: "IV" },
