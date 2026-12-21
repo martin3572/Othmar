@@ -12,9 +12,10 @@ import {
   validateCategoryCombo,
 } from "@/lib/item-schema";
 
-import type {
-  ItemInput,
-  ItemDefinitionDTO,
+import {
+  deriveItemIdentity,
+  type ItemInput,
+  type ItemDefinitionDTO,
 } from "@/lib/item-contracts";
 
 export type {
@@ -65,6 +66,8 @@ export function toDTO(item: ItemRow): ItemDefinitionDTO {
     buyPriceMinor: item.buyPriceMinor,
     sellPriceMinor: item.sellPriceMinor,
     status: item.status,
+    idKey: item.idKey,
+    variantKey: item.variantKey,
     iconUrl: item.iconUrl,
     cardArtUrl: item.cardArtUrl,
     translations: item.translations.map((t) => ({
@@ -185,7 +188,6 @@ export function validateItemInput(input: ItemInput): string[] {
     else {
       if (s.damageMin < 0 || s.damageMax < s.damageMin) errors.push("Damage range is invalid.");
       if (!(DAMAGE_TYPES as readonly string[]).includes(s.damageType)) errors.push("Invalid damage type.");
-      if (s.attackSpeed <= 0) errors.push("Attack speed must be greater than 0.");
       if (s.critChance < 0 || s.critChance > 100) errors.push("Crit chance must be 0-100.");
     }
   }
@@ -265,6 +267,7 @@ export async function saveItem(input: ItemInput, actorId: string, id?: string): 
       status: input.status,
       iconUrl: input.iconUrl?.trim() ? input.iconUrl : null,
       cardArtUrl: input.cardArtUrl?.trim() ? input.cardArtUrl : null,
+      ...deriveItemIdentity(input),
     };
 
     let recordId: string;
@@ -302,7 +305,17 @@ export async function saveItem(input: ItemInput, actorId: string, id?: string): 
       });
     }
     if (input.weaponStats) {
-      await tx.weaponStats.create({ data: { itemId: recordId, ...input.weaponStats } });
+      // attack_speed is a deprecated DB-only column; combat never reads it.
+      await tx.weaponStats.create({
+        data: {
+          itemId: recordId,
+          damageMin: input.weaponStats.damageMin,
+          damageMax: input.weaponStats.damageMax,
+          damageType: input.weaponStats.damageType,
+          critChance: input.weaponStats.critChance,
+          attackSpeed: 1,
+        },
+      });
     }
     if (input.armorStats) {
       await tx.armorStats.create({ data: { itemId: recordId, ...input.armorStats } });

@@ -1,5 +1,8 @@
 import { hash } from "bcryptjs";
+import fs from "fs";
+import path from "path";
 import { PrismaClient } from "@prisma/client";
+import { deriveItemIdentity } from "../src/lib/item-contracts";
 
 const prisma = new PrismaClient();
 
@@ -43,6 +46,8 @@ const chapters = [
 
 type SeedItem = {
   slug: string;
+  idKey?: string;
+  variantKey?: string;
   name: string;
   flavorText?: string;
   category: string;
@@ -56,7 +61,7 @@ type SeedItem = {
   buyPriceMinor?: number;
   sellPriceMinor?: number;
   iconPath?: string;
-  weapon?: { damageMin: number; damageMax: number; damageType: string; attackSpeed: number; critChance: number };
+  weapon?: { damageMin: number; damageMax: number; damageType: string; critChance: number };
   armor?: { armor: number; movementSpeedMultiplier: number; evasionChance: number };
   offHand?: { armor: number; blockChance: number; blockValue: number; ward: number };
   special?: { durationSec: number | null; isConsumable: boolean; targetScope: string };
@@ -130,6 +135,79 @@ const ENEMY_CREATURES = [
   },
 ] as const;
 
+type CatalogModifier = {
+  statKey: string;
+  valueType: string;
+  value: number;
+  scope: string;
+  perkName?: string;
+  perkDescription?: string;
+};
+
+type CatalogWeapon = {
+  id_key: string;
+  name: string;
+  weapon_type: string;
+  asset_path: string;
+  required_level: number;
+  tier: number;
+  base_damage: number;
+  prefix_bonus: CatalogModifier | null;
+  primary_bonus: CatalogModifier | null;
+  secondary_bonuses: CatalogModifier[];
+  rarity: string;
+  variant_key: string;
+};
+
+const weaponsCatalogPath = path.resolve(__dirname, "../docs/weapon-catalog.json");
+let weaponsData: CatalogWeapon[] = [];
+try {
+  const rawData = fs.readFileSync(weaponsCatalogPath, "utf8");
+  weaponsData = JSON.parse(rawData) as CatalogWeapon[];
+} catch (e) {
+  console.error("Could not read docs/weapon-catalog.json:", e);
+}
+
+function catalogModifiers(weapon: CatalogWeapon): CatalogModifier[] {
+  return [weapon.prefix_bonus, weapon.primary_bonus, ...(weapon.secondary_bonuses ?? [])]
+    .filter((modifier): modifier is CatalogModifier =>
+      modifier !== null &&
+      typeof modifier.statKey === "string" &&
+      typeof modifier.valueType === "string" &&
+      Number.isFinite(modifier.value) &&
+      typeof modifier.scope === "string",
+    );
+}
+
+const weaponItems: SeedItem[] = weaponsData.map((weapon) => {
+  const damageType = weapon.weapon_type === "bow" ? "pierce" : weapon.weapon_type === "staff" ? "magic" : "slash";
+  const baseDamage = Math.max(1, Math.round(Number(weapon.base_damage) || 1));
+  return {
+    slug: weapon.id_key.toLowerCase().replace(/_/g, "-"),
+    idKey: weapon.id_key,
+    variantKey: weapon.variant_key,
+    name: weapon.name,
+    category: "weapon",
+    type: weapon.weapon_type,
+    subcategory: weapon.weapon_type === "bow" ? "one_hand" : (weapon.weapon_type === "axe" || weapon.weapon_type === "sword" ? "two_hand" : "one_hand"),
+    rarity: weapon.rarity,
+    requiredLevel: weapon.required_level,
+    inventorySlots: 1,
+    maxStackSize: 1,
+    durability: 100,
+    buyPriceMinor: 0,
+    sellPriceMinor: 0,
+    iconPath: weapon.asset_path,
+    weapon: {
+      damageMin: Math.max(1, Math.floor(baseDamage * 0.85)),
+      damageMax: Math.max(baseDamage, Math.ceil(baseDamage * 1.15)),
+      damageType,
+      critChance: 0,
+    },
+    modifiers: catalogModifiers(weapon),
+  };
+});
+
 const items: SeedItem[] = [
   {
     slug: "basic-battle-axe",
@@ -141,7 +219,7 @@ const items: SeedItem[] = [
     rarity: "common",
     inventorySlots: 1,
     iconPath: "/assets/weapons/axe1.png",
-    weapon: { damageMin: 10, damageMax: 14, damageType: "slash", attackSpeed: 1.1, critChance: 1 },
+    weapon: { damageMin: 10, damageMax: 14, damageType: "slash", critChance: 1 },
   },
   {
     slug: "worn-wooden-shield",
@@ -212,7 +290,7 @@ const items: SeedItem[] = [
     buyPriceMinor: 480,
     sellPriceMinor: 120,
     iconPath: "/assets/weapons/axe2.png",
-    weapon: { damageMin: 12, damageMax: 19, damageType: "slash", attackSpeed: 1.15, critChance: 3 },
+    weapon: { damageMin: 12, damageMax: 19, damageType: "slash", critChance: 3 },
     modifiers: [
       { statKey: "strength", valueType: "flat", value: 2, scope: "equipped" },
       {
@@ -308,173 +386,174 @@ const items: SeedItem[] = [
   },
 ];
 
-async function main() {
-  for (const chapter of chapters) {
-    await prisma.storyChapter.upsert({
-      where: { number: chapter.number },
-      update: chapter,
-      create: chapter,
-    });
-  }
+const finalItems = [...items, ...weaponItems];
 
-  await prisma.vendor.upsert({
-    where: { id: VESPERFALL_SMITH },
-    update: { name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
-    create: { id: VESPERFALL_SMITH, name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
+for (const chapter of chapters) {
+  await prisma.storyChapter.upsert({
+    where: { number: chapter.number },
+    update: chapter,
+    create: chapter,
+  });
+}
+
+await prisma.vendor.upsert({
+  where: { id: VESPERFALL_SMITH },
+  update: { name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
+  create: { id: VESPERFALL_SMITH, name: "Vesperfall Smith", locationId: "vesperfall", currencyCode: "COP" },
+});
+
+for (const config of QUEST_LOCATION_CONFIGS) {
+  await prisma.locationQuestConfig.upsert({
+    where: { locationId: config.locationId },
+    update: config,
+    create: config,
+  });
+}
+
+for (const enemy of ENEMY_CREATURES) {
+  await prisma.enemyCreature.upsert({
+    where: { slug: enemy.slug },
+    update: enemy,
+    create: enemy,
+  });
+}
+
+for (const seed of finalItems) {
+  const identity = seed.idKey && seed.variantKey
+    ? { idKey: seed.idKey, variantKey: seed.variantKey }
+    : deriveItemIdentity({
+        iconUrl: seed.iconPath,
+        weaponStats: seed.weapon,
+        armorStats: seed.armor,
+        offHandStats: seed.offHand,
+        modifiers: seed.modifiers ?? [],
+      });
+  const record = await prisma.item.upsert({
+    where: { slug: seed.slug },
+    update: {
+      name: seed.name,
+      flavorText: seed.flavorText ?? null,
+      category: seed.category,
+      type: seed.type ?? null,
+      subcategory: seed.subcategory ?? null,
+      rarity: seed.rarity,
+      requiredLevel: seed.requiredLevel ?? 1,
+      inventorySlots: seed.inventorySlots ?? 1,
+      maxStackSize: seed.maxStackSize ?? 1,
+      durability: seed.durability ?? 100,
+      buyPriceMinor: seed.buyPriceMinor ?? 0,
+      sellPriceMinor: seed.sellPriceMinor ?? 0,
+      status: "published",
+      iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
+      ...identity,
+    },
+    create: {
+      slug: seed.slug,
+      name: seed.name,
+      flavorText: seed.flavorText ?? null,
+      category: seed.category,
+      type: seed.type ?? null,
+      subcategory: seed.subcategory ?? null,
+      rarity: seed.rarity,
+      requiredLevel: seed.requiredLevel ?? 1,
+      inventorySlots: seed.inventorySlots ?? 1,
+      maxStackSize: seed.maxStackSize ?? 1,
+      durability: seed.durability ?? 100,
+      buyPriceMinor: seed.buyPriceMinor ?? 0,
+      sellPriceMinor: seed.sellPriceMinor ?? 0,
+      status: "published",
+      iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
+      ...identity,
+    },
   });
 
-  for (const config of QUEST_LOCATION_CONFIGS) {
-    await prisma.locationQuestConfig.upsert({
-      where: { locationId: config.locationId },
-      update: config,
-      create: config,
-    });
-  }
+  await Promise.all([
+    prisma.itemTranslation.deleteMany({ where: { itemId: record.id } }),
+    prisma.weaponStats.deleteMany({ where: { itemId: record.id } }),
+    prisma.armorStats.deleteMany({ where: { itemId: record.id } }),
+    prisma.offHandStats.deleteMany({ where: { itemId: record.id } }),
+    prisma.specialItemProperties.deleteMany({ where: { itemId: record.id } }),
+    prisma.itemModifier.deleteMany({ where: { itemId: record.id } }),
+    prisma.lootSource.deleteMany({ where: { itemId: record.id } }),
+    prisma.vendorItem.deleteMany({ where: { itemId: record.id } }),
+  ]);
 
-  for (const enemy of ENEMY_CREATURES) {
-    await prisma.enemyCreature.upsert({
-      where: { slug: enemy.slug },
-      update: enemy,
-      create: enemy,
-    });
-  }
-
-  for (const seed of items) {
-    const record = await prisma.item.upsert({
-      where: { slug: seed.slug },
-      update: {
-        name: seed.name,
-        flavorText: seed.flavorText ?? null,
-        category: seed.category,
-        type: seed.type ?? null,
-        subcategory: seed.subcategory ?? null,
-        rarity: seed.rarity,
-        requiredLevel: seed.requiredLevel ?? 1,
-        inventorySlots: seed.inventorySlots ?? 1,
-        maxStackSize: seed.maxStackSize ?? 1,
-        durability: seed.durability ?? 100,
-        buyPriceMinor: seed.buyPriceMinor ?? 0,
-        sellPriceMinor: seed.sellPriceMinor ?? 0,
-        status: "published",
-        iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
-      },
-      create: {
-        slug: seed.slug,
-        name: seed.name,
-        flavorText: seed.flavorText ?? null,
-        category: seed.category,
-        type: seed.type ?? null,
-        subcategory: seed.subcategory ?? null,
-        rarity: seed.rarity,
-        requiredLevel: seed.requiredLevel ?? 1,
-        inventorySlots: seed.inventorySlots ?? 1,
-        maxStackSize: seed.maxStackSize ?? 1,
-        durability: seed.durability ?? 100,
-        buyPriceMinor: seed.buyPriceMinor ?? 0,
-        sellPriceMinor: seed.sellPriceMinor ?? 0,
-        status: "published",
-        iconUrl: seed.iconPath?.trim() ? seed.iconPath : null,
-      },
-    });
-
-    await Promise.all([
-      prisma.itemTranslation.deleteMany({ where: { itemId: record.id } }),
-      prisma.weaponStats.deleteMany({ where: { itemId: record.id } }),
-      prisma.armorStats.deleteMany({ where: { itemId: record.id } }),
-      prisma.offHandStats.deleteMany({ where: { itemId: record.id } }),
-      prisma.specialItemProperties.deleteMany({ where: { itemId: record.id } }),
-      prisma.itemModifier.deleteMany({ where: { itemId: record.id } }),
-      prisma.lootSource.deleteMany({ where: { itemId: record.id } }),
-      prisma.vendorItem.deleteMany({ where: { itemId: record.id } }),
-    ]);
-
-    await prisma.itemTranslation.create({
-      data: { itemId: record.id, locale: "en", name: seed.name, flavorText: seed.flavorText ?? null },
-    });
-    if (seed.weapon) await prisma.weaponStats.create({ data: { itemId: record.id, ...seed.weapon } });
-    if (seed.armor) await prisma.armorStats.create({ data: { itemId: record.id, ...seed.armor } });
-    if (seed.offHand) await prisma.offHandStats.create({ data: { itemId: record.id, ...seed.offHand } });
-    if (seed.special) await prisma.specialItemProperties.create({ data: { itemId: record.id, ...seed.special } });
-    if (seed.modifiers?.length) {
-      await prisma.itemModifier.createMany({
-        data: seed.modifiers.map((modifier, index) => ({ itemId: record.id, sortOrder: index, ...modifier })),
-      });
-    }
-    if (seed.loot?.length) {
-      await prisma.lootSource.createMany({
-        data: seed.loot.map((source) => ({
-          itemId: record.id,
-          biomeOrLocationId: source.biomeOrLocationId ?? null,
-          conditionsJson: JSON.stringify(source.conditionsJson ?? {}),
-          sourceType: source.sourceType,
-          sourceId: source.sourceId,
-          dropChance: source.dropChance,
-          minQty: source.minQty,
-          maxQty: source.maxQty,
-        })),
-      });
-    }
-    if (seed.vendor) {
-      await prisma.vendorItem.create({ data: { itemId: record.id, ...seed.vendor } });
-    }
-  }
-
-  // Seed accounts after a fresh database reset. Existing accounts are never overwritten.
-  const passwordHash = await hash("othmar12345", 12);
-  const admin = await prisma.user.upsert({
-    where: { username: "admin" },
-    update: { role: "admin" },
-    create: { username: "admin", passwordHash, role: "admin" },
+  await prisma.itemTranslation.create({
+    data: { itemId: record.id, locale: "en", name: seed.name, flavorText: seed.flavorText ?? null },
   });
-  const player = await prisma.user.upsert({
-    where: { username: "player" },
-    update: {},
-    create: { username: "player", passwordHash, role: "player" },
-  });
-
-  for (const [user, name] of [
-    [admin, "Archivist"],
-    [player, "Valkor"],
-  ] as const) {
-    if (!(await prisma.character.findUnique({ where: { userId: user.id } }))) {
-      await prisma.character.create({
-        data: {
-          userId: user.id,
-          name,
-          race: "VALKOR",
-          headShape: "balanced",
-          eyeColor: "ice-blue",
-          hairStyle: "close-cropped",
-          facialHair: "none",
-          skinTone: "ash-grey",
-          runePattern: "sealed-band",
-          runeColor: "ice-blue",
-          boneGrowths: "none",
-          scars: "none",
-        },
-      });
-    }
+  if (seed.weapon) await prisma.weaponStats.create({ data: { itemId: record.id, ...seed.weapon } });
+  if (seed.armor) await prisma.armorStats.create({ data: { itemId: record.id, ...seed.armor } });
+  if (seed.offHand) await prisma.offHandStats.create({ data: { itemId: record.id, ...seed.offHand } });
+  if (seed.special) await prisma.specialItemProperties.create({ data: { itemId: record.id, ...seed.special } });
+  if (seed.modifiers?.length) {
+    await prisma.itemModifier.createMany({
+      data: seed.modifiers.map((modifier, index) => ({ itemId: record.id, sortOrder: index, ...modifier })),
+    });
   }
-
-  // Backfill: give existing characters a starter axe if they have no items.
-  const axe = await prisma.item.findUnique({ where: { slug: "basic-battle-axe" } });
-  if (axe) {
-    const characters = await prisma.character.findMany({ select: { id: true } });
-    for (const character of characters) {
-      const count = await prisma.inventoryItem.count({ where: { characterId: character.id } });
-      if (count === 0) {
-        await prisma.inventoryItem.create({ data: { characterId: character.id, itemId: axe.id } });
-      }
-    }
+  if (seed.loot?.length) {
+    await prisma.lootSource.createMany({
+      data: seed.loot.map((source) => ({
+        itemId: record.id,
+        biomeOrLocationId: source.biomeOrLocationId ?? null,
+        conditionsJson: JSON.stringify(source.conditionsJson ?? {}),
+        sourceType: source.sourceType,
+        sourceId: source.sourceId,
+        dropChance: source.dropChance,
+        minQty: source.minQty,
+        maxQty: source.maxQty,
+      })),
+    });
+  }
+  if (seed.vendor) {
+    await prisma.vendorItem.create({ data: { itemId: record.id, ...seed.vendor } });
   }
 }
 
-main()
-  .then(async () => {
-    await prisma.$disconnect();
-  })
-  .catch(async (error) => {
-    console.error(error);
-    await prisma.$disconnect();
-    process.exit(1);
-  });
+// Seed accounts after a fresh database reset. Existing accounts are never overwritten.
+const passwordHash = await hash("othmar12345", 12);
+const admin = await prisma.user.upsert({
+  where: { username: "admin" },
+  update: { role: "admin" },
+  create: { username: "admin", passwordHash, role: "admin" },
+});
+const player = await prisma.user.upsert({
+  where: { username: "player" },
+  update: {},
+  create: { username: "player", passwordHash, role: "player" },
+});
+
+for (const [user, name] of [
+  [admin, "Archivist"],
+  [player, "Valkor"],
+] as const) {
+  if (!(await prisma.character.findUnique({ where: { userId: user.id } }))) {
+    await prisma.character.create({
+      data: {
+        userId: user.id,
+        name,
+        race: "VALKOR",
+        headShape: "balanced",
+        eyeColor: "ice-blue",
+        hairStyle: "close-cropped",
+        facialHair: "none",
+        skinTone: "ash-grey",
+        runePattern: "sealed-band",
+        runeColor: "ice-blue",
+        boneGrowths: "none",
+        scars: "none",
+      },
+    });
+  }
+}
+
+// Backfill: give existing characters a starter axe if they have no items.
+const axe = await prisma.item.findUnique({ where: { slug: "basic-battle-axe" } });
+if (axe) {
+  const characters = await prisma.character.findMany({ select: { id: true } });
+  for (const character of characters) {
+    const count = await prisma.inventoryItem.count({ where: { characterId: character.id } });
+    if (count === 0) {
+      await prisma.inventoryItem.create({ data: { characterId: character.id, itemId: axe.id } });
+    }
+  }
+}

@@ -9,7 +9,10 @@
     "lint": "next lint",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sim:balance": "tsx scripts/simulate-balance.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -30,6 +33,8 @@
     "prisma": "6.12.0",
     "tailwindcss": "4.1.18",
     "tsx": "4.23.16",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import type {
   ActiveExpedition,
@@ -8,7 +7,7 @@ import type {
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getInventory } from "@/lib/inventory";
-import { deriveStats, type DerivedStats } from "@/lib/items";
+import { deriveStats, type DerivedStats, equipmentToGearBonuses, totalsFromCharacter, weaponProfileFromEquipment } from "@/lib/items";
 import { itemRelationsInclude, tooltipFromItem } from "@/lib/item-bonuses";
 import { ENEMY_KINDS, isEnemyPoolEntry, type EnemyPoolEntry } from "@/lib/enemy-contracts";
 import type { Rarity } from "@/lib/item-schema";
@@ -38,6 +37,16 @@ import {
   type WorldLocationId,
 } from "@/lib/world-locations";
 import { addCharacterExperience } from "@/lib/progression";
+import {
+  BALANCE,
+  FORMULA_VERSION,
+  buildXpIdempotencyKey,
+  computeXpGrant,
+  createRng,
+  simulateCombat,
+  utcDayKey,
+  type CombatantSnapshot,
+} from "@/lib/game";
 
 const INVENTORY_CAPACITY = 24;
 const MAX_EXPEDITION_QUEUE = 3;
@@ -90,7 +99,7 @@ export class ExpeditionError extends Error {
   }
 }
 
-function isDifficulty(value: string): value is ExpeditionDifficulty {
+export function isDifficulty(value: string): value is ExpeditionDifficulty {
   return EXPEDITION_DIFFICULTIES.some((difficulty) => difficulty === value);
 }
 
@@ -98,23 +107,23 @@ function parseJson<T>(value: string): T {
   return JSON.parse(value) as T;
 }
 
-function randomBetween(min: number, max: number): number {
+function rollBetween(min: number, max: number, seed: string): number {
   if (max <= min) return min;
-  return min + randomInt(max - min + 1);
+  return createRng(seed).nextInt(Math.ceil(min), Math.floor(max));
 }
 
-function randomFloat(min: number, max: number): number {
-  return min + randomInt(1_000_000) / 1_000_000 * (max - min);
+function rollFloat(min: number, max: number, seed: string): number {
+  return createRng(seed).nextFloat(min, max);
 }
 
-function makeRange(center: number, minRatio: number, maxRatio: number, minValue = 1): NumericRange {
+export function makeRange(center: number, minRatio: number, maxRatio: number, minValue = 1): NumericRange {
   return {
     min: Math.max(minValue, Math.floor(center * minRatio)),
     max: Math.max(minValue, Math.ceil(center * maxRatio)),
   };
 }
 
-function buildRarityWeights(difficulty: ExpeditionDifficulty, level: number): RarityWeights {
+export function buildRarityWeights(difficulty: ExpeditionDifficulty, level: number): RarityWeights {
   const levelScale = Math.min(Math.max(level, 1), 100) / 100;
   const adjusted = RARITY_ORDER.map((rarity, index) => {
     const levelFactor = 1 + levelScale * (index * 0.16 - 0.25);
@@ -139,7 +148,7 @@ type ScaledEnemyStats = {
   evadeChance: number;
 };
 
-function enemyPoolEntries(
+export function enemyPoolEntries(
   enemies: EnemyCreature[],
   effectiveLevel: number,
   levelBracket: { minLevel: number; maxLevel: number },
@@ -174,7 +183,7 @@ function enemyPoolEntries(
   });
 }
 
-function scaleEnemyStats(
+export function scaleEnemyStats(
   enemy: EnemyPoolEntry,
   level: number,
   tier: number,
@@ -200,7 +209,7 @@ function rangeOf(values: number[]): NumericRange {
   return { min: Math.min(...values), max: Math.max(...values) };
 }
 
-function buildEnemyRanges(
+export function buildEnemyRanges(
   pool: EnemyPoolEntry[],
   tier: number,
   difficulty: ExpeditionDifficulty,
@@ -221,7 +230,7 @@ function buildEnemyRanges(
   };
 }
 
-function parseEnemyStatRanges(value: string): EnemyStatRanges {
+export function parseEnemyStatRanges(value: string): EnemyStatRanges {
   const ranges = parseJson<Partial<EnemyStatRanges>>(value);
   if (!ranges.damage || !ranges.hp || !ranges.armor || !ranges.crit) {
     throw new Error("Stored expedition enemy ranges are incomplete.");
@@ -234,7 +243,7 @@ function parseEnemyStatRanges(value: string): EnemyStatRanges {
     evade: ranges.evade ?? { min: 0, max: 0 },
   };
 }
-function buildRewardPreview(
+export function buildRewardPreview(
   level: number,
   tier: number,
   difficulty: ExpeditionDifficulty,
@@ -258,7 +267,7 @@ function buildRewardPreview(
   };
 }
 
-function riskForEnemy(ranges: EnemyStatRanges, stats: DerivedStats): { label: string; ratio: number } {
+export function riskForEnemy(ranges: EnemyStatRanges, stats: DerivedStats): { label: string; ratio: number } {
   const average = (range: NumericRange) => (range.min + range.max) / 2;
   const enemyPower =
     average(ranges.hp) +
@@ -402,7 +411,7 @@ async function generateOffers(
       const rarityWeights = buildRarityWeights(difficulty, effectiveLevel);
       const enemyStatRanges = buildEnemyRanges(enemyPool, location.tier, difficulty);
       const rewardPreview = buildRewardPreview(effectiveLevel, location.tier, difficulty, rarityWeights);
-      const title = `${OFFER_TITLES[difficulty]} · ${location.name}`;
+      const title = `${OFFER_TITLES[difficulty]} ┬Ě ${location.name}`;
       const description = LOCATION_FLAVOR[locationId];
 
       return prisma.expeditionOffer.upsert({
@@ -683,140 +692,105 @@ export async function scheduleExpedition(characterId: string, offerId: string) {
   }
 }
 
-function rollRange(range: NumericRange): number {
-  return randomBetween(range.min, range.max);
+export function rollRange(range: NumericRange, seed: string): number {
+  return rollBetween(range.min, range.max, `${seed}:range`);
 }
 
-function rollCritical(chance: number): boolean {
-  return randomInt(10_000) < Math.max(0, Math.min(10_000, Math.round(chance * 100)));
-}
-
-function rollBattle(
-  pool: EnemyPoolEntry[],
-  playerStats: DerivedStats,
-  tier: number,
-  difficulty: ExpeditionDifficulty,
-): {
+/**
+ * Turn-based 1:1 combat backed by the level-agnostic server engine.
+ * Enemy level/tier/difficulty scaling is applied only to the enemy snapshot;
+ * level never enters combat formulas.
+ */
+export function rollBattle(args: {
+  pool: EnemyPoolEntry[];
+  inventory: Awaited<ReturnType<typeof getInventory>>;
+  tier: number;
+  difficulty: ExpeditionDifficulty;
+  seed: string;
+}): {
   victory: boolean;
   rounds: number;
   enemy: ExpeditionResult["enemy"];
   combatEvents: ExpeditionCombatEvent[];
   combatLog: string[];
+  resultJson: ReturnType<typeof simulateCombat>;
 } {
+  const { pool, inventory, tier, difficulty, seed } = args;
   if (pool.length === 0) throw new Error("Cannot resolve an expedition without an eligible enemy.");
-  const selected = pool[randomInt(pool.length)];
-  const level = randomBetween(selected.minRollLevel, selected.maxRollLevel);
-  const stats = scaleEnemyStats(selected, level, tier, difficulty);
-  let enemyHp = stats.hp;
-  let playerHp = playerStats.maxHp;
-  const combatEvents: ExpeditionCombatEvent[] = [];
-  const combatLog: string[] = [];
-  let rounds = 0;
 
-  for (let round = 1; round <= 30 && enemyHp > 0 && playerHp > 0; round += 1) {
-    rounds = round;
-    if (rollCritical(stats.evadeChance)) {
-      const message = `${selected.name} evades your strike.`;
-      combatEvents.push({
-        turn: round,
-        actor: "player",
-        target: "enemy",
-        outcome: "evaded",
-        damage: 0,
-        critical: false,
-        playerHpAfter: playerHp,
-        enemyHpAfter: enemyHp,
-        message,
-      });
-      combatLog.push(message);
-    } else {
-      const playerCritical = rollCritical(playerStats.critChance);
-      const dealt = Math.max(
-        1,
-        Math.round(playerStats.attack * (playerCritical ? 1.5 : 1) - stats.armor + randomInt(3)),
-      );
-      enemyHp = Math.max(0, enemyHp - dealt);
-      const message = `You strike ${selected.name} for ${dealt}${playerCritical ? " critical" : ""} damage.`;
-      combatEvents.push({
-        turn: round,
-        actor: "player",
-        target: "enemy",
-        outcome: "hit",
-        damage: dealt,
-        critical: playerCritical,
-        playerHpAfter: playerHp,
-        enemyHpAfter: enemyHp,
-        message,
-      });
-      combatLog.push(message);
-    }
-    if (enemyHp === 0) break;
+  const rng = createRng(`${seed}:enemy`);
+  const selected = rng.pick(pool);
+  const level = rng.nextInt(selected.minRollLevel, selected.maxRollLevel);
+  const scaled = scaleEnemyStats(selected, level, tier, difficulty);
 
-    if (rollCritical(playerStats.evasionChance)) {
-      const message = `You evade ${selected.name}'s attack.`;
-      combatEvents.push({
-        turn: round,
-        actor: "enemy",
-        target: "player",
-        outcome: "evaded",
-        damage: 0,
-        critical: false,
-        playerHpAfter: playerHp,
-        enemyHpAfter: enemyHp,
-        message,
-      });
-      combatLog.push(message);
-    } else {
-      const enemyCritical = rollCritical(stats.critChance);
-      const incomingDamage = randomBetween(stats.damageMin, stats.damageMax);
-      const received = Math.max(
-        1,
-        Math.round(incomingDamage * (enemyCritical ? 1.5 : 1) - Math.floor(playerStats.defense / 5)),
-      );
-      playerHp = Math.max(0, playerHp - received);
-      const message = `${selected.name} deals ${received}${enemyCritical ? " critical" : ""} damage.`;
-      combatEvents.push({
-        turn: round,
-        actor: "enemy",
-        target: "player",
-        outcome: "hit",
-        damage: received,
-        critical: enemyCritical,
-        playerHpAfter: playerHp,
-        enemyHpAfter: enemyHp,
-        message,
-      });
-      combatLog.push(message);
-    }
-  }
+  const player: CombatantSnapshot = {
+    id: "player",
+    name: inventory.character.name,
+    totals: totalsFromCharacter(inventory.character),
+    gear: equipmentToGearBonuses(inventory.equipment),
+    weapon: weaponProfileFromEquipment(inventory.equipment),
+  };
 
+  const enemyClass = selected.kind === "humanoid" ? "melee" : "ranged";
+  const enemy: CombatantSnapshot = {
+    id: selected.id,
+    name: selected.name,
+    totals: {
+      strength: 10,
+      agility: 10,
+      intelligence: 10,
+      endurance: 10,
+      luck: 10,
+    },
+    gear: { hpBonus: 0, defenseBonus: 0, attackBonus: 0, critBonus: 0, evasionBonus: 0 },
+    weapon: {
+      damageMin: scaled.damageMin,
+      damageMax: scaled.damageMax,
+      damageType: selected.kind === "humanoid" ? "slash" : "pierce",
+      critChance: scaled.critChance / 100,
+    },
+    override: {
+      maxHp: scaled.hp,
+      attackMin: scaled.damageMin,
+      attackMax: scaled.damageMax,
+      defense: scaled.armor,
+      critChance: Math.min(scaled.critChance / 100, BALANCE.COMBAT.critCap),
+      evasionChance: Math.min(scaled.evadeChance / 100, BALANCE.COMBAT.evadeCap),
+      armorPenetration: 0,
+      enduranceDr: 0,
+      combatClass: enemyClass,
+    },
+  };
+
+  const result = simulateCombat({ seed, player, enemy });
   return {
-    victory: enemyHp <= 0,
-    rounds,
+    victory: result.victory,
+    rounds: result.rounds,
     enemy: {
       level,
       name: selected.name,
       imagePath: selected.imagePath,
-      damageMin: stats.damageMin,
-      damageMax: stats.damageMax,
-      hp: stats.hp,
-      armor: stats.armor,
-      crit: stats.critChance,
-      evade: stats.evadeChance,
+      damageMin: scaled.damageMin,
+      damageMax: scaled.damageMax,
+      hp: scaled.hp,
+      armor: scaled.armor,
+      crit: scaled.critChance,
+      evade: scaled.evadeChance,
       kind: selected.kind ?? "beast",
       weaponImagePath: selected.weaponImagePath ?? null,
     },
-    combatEvents,
-    combatLog,
+    combatEvents: result.combatEvents as ExpeditionCombatEvent[],
+    combatLog: result.combatLog,
+    resultJson: result,
   };
 }
 
-function rollByWeight<T extends string>(entries: { key: T; weight: number }[]): T | null {
+export function rollByWeight<T extends string>(entries: { key: T; weight: number }[], seed: string): T | null {
   const available = entries.filter((entry) => entry.weight > 0);
   const total = available.reduce((sum, entry) => sum + entry.weight, 0);
   if (total <= 0) return null;
 
-  let roll = randomFloat(0, total);
+  let roll = rollFloat(0, total, seed);
   for (const entry of available) {
     roll -= entry.weight;
     if (roll <= 0) return entry.key;
@@ -824,13 +798,14 @@ function rollByWeight<T extends string>(entries: { key: T; weight: number }[]): 
   return available[available.length - 1]?.key ?? null;
 }
 
-function rollRarity(weights: RarityWeights): Rarity | null {
+export function rollRarity(weights: RarityWeights, seed: string): Rarity | null {
   return rollByWeight(
     RARITY_ORDER.map((rarity) => ({ key: rarity, weight: weights[rarity] ?? 0 })),
+    seed,
   );
 }
 
-function sourceMatchesConditions(
+export function sourceMatchesConditions(
   source: { conditionsJson: string },
   level: number,
   difficulty: ExpeditionDifficulty,
@@ -850,11 +825,12 @@ type LootCandidate = Prisma.LootSourceGetPayload<{
   include: { item: { include: typeof itemRelationsInclude } };
 }>;
 
-function pickLootSource(
+export function pickLootSource(
   candidates: LootCandidate[],
   weights: RarityWeights,
+  seed: string,
 ): LootCandidate | null {
-  const targetRarity = rollRarity(weights);
+  const targetRarity = rollRarity(weights, `${seed}:rarity`);
   if (!targetRarity) return null;
 
   const targetIndex = RARITY_ORDER.indexOf(targetRarity);
@@ -866,6 +842,7 @@ function pickLootSource(
           key: candidate.id,
           weight: Math.max(candidate.dropChance, 0.001),
         })),
+        `${seed}:source:${RARITY_ORDER[index]}`,
       );
       return matching.find((candidate) => candidate.id === selectedId) ?? null;
     }
@@ -876,6 +853,7 @@ function pickLootSource(
       key: candidate.id,
       weight: Math.max(candidate.dropChance, 0.001),
     })),
+    `${seed}:fallback`,
   );
   return candidates.find((candidate) => candidate.id === fallback) ?? null;
 }
@@ -887,8 +865,9 @@ async function grantDrop(
   level: number,
   difficulty: ExpeditionDifficulty,
   rewardPreview: ExpeditionRewardPreview,
+  seed: string,
 ): Promise<{ items: ExpeditionLootItem[]; inventoryFull: boolean }> {
-  if (randomFloat(0, 1) >= rewardPreview.itemDropChance) {
+  if (rollFloat(0, 1, `${seed}:drop-roll`) >= rewardPreview.itemDropChance) {
     return { items: [], inventoryFull: false };
   }
 
@@ -905,7 +884,7 @@ async function grantDrop(
       source.item.requiredLevel <= level &&
       sourceMatchesConditions(source, level, difficulty),
   );
-  const source = pickLootSource(candidates, rewardPreview.rarityWeights);
+  const source = pickLootSource(candidates, rewardPreview.rarityWeights, `${seed}:loot`);
   if (!source) return { items: [], inventoryFull: false };
 
   const inventoryRows = await tx.inventoryItem.findMany({
@@ -922,7 +901,7 @@ async function grantDrop(
 
   const quantity = Math.min(
     availableQuantity,
-    randomBetween(Math.max(1, source.minQty), Math.max(1, source.maxQty)),
+    rollBetween(Math.max(1, source.minQty), Math.max(1, source.maxQty), `${seed}:quantity`),
   );
   await tx.inventoryItem.createMany({
     data: Array.from({ length: quantity }, () => ({
@@ -1027,6 +1006,13 @@ async function resolveExpeditionInTransaction(
     throw new Error(`Invalid stored expedition: ${expedition.id}`);
   }
 
+  const idempotencyKey = buildXpIdempotencyKey("expedition", expedition.characterId, expedition.id);
+  const existingGrant = await tx.xpGrant.findUnique({ where: { idempotencyKey } });
+  if (existingGrant) {
+    if (expedition.resultJson) return parseJson<ExpeditionResult>(expedition.resultJson);
+    throw new ExpeditionError("EXPEDITION_ALREADY_RESOLVED", "This expedition has already been resolved.", 409);
+  }
+
   const lock = await tx.activeExpedition.updateMany({
     where: {
       id: expedition.id,
@@ -1038,26 +1024,99 @@ async function resolveExpeditionInTransaction(
     data: { status: "claimed", openCharacterId: null },
   });
   if (lock.count !== 1) {
+    if (expedition.resultJson) return parseJson<ExpeditionResult>(expedition.resultJson);
     throw new ExpeditionError("EXPEDITION_ALREADY_RESOLVED", "This expedition has already been resolved.", 409);
   }
 
   const character = await tx.character.findUniqueOrThrow({
     where: { id: expedition.characterId },
-    select: { level: true, xp: true, unspentStatPoints: true },
+    select: {
+      level: true,
+      xp: true,
+      unspentStatPoints: true,
+      xpDailyEarned: true,
+      xpDailyDate: true,
+      winStreak: true,
+    },
   });
-  const playerStats = deriveStats(
-    { ...inventory.character, level: character.level },
-    inventory.equipment,
-  );
+  const playerStats = deriveStats(inventory.character, inventory.equipment);
   const rewardPreview = parseJson<ExpeditionRewardPreview>(expedition.rewardPreviewJson);
   const enemyPool = await enemyPoolForOffer(tx, expedition);
-  const battle = rollBattle(enemyPool, playerStats, WORLD_LOCATIONS[locationId].tier, difficulty);
-  const rewardScale = battle.victory ? 1 : 0.25;
-  const rolledGoldBase = Math.max(1, Math.floor(rollRange(rewardPreview.gold) * rewardScale));
+  const seed = `${expedition.characterId}:${expedition.id}:${expedition.offerId}:${FORMULA_VERSION}`;
+  const battle = rollBattle({
+    pool: enemyPool,
+    inventory,
+    tier: WORLD_LOCATIONS[locationId].tier,
+    difficulty,
+    seed,
+  });
+
+  // Gold keeps the legacy outcome scale; XP outcome handling belongs to computeXpGrant.
+  const rewardScale = battle.victory ? 1 : BALANCE.XP_RULES.lossRatio;
+  const rolledGoldBase = Math.max(1, Math.floor(rollRange(rewardPreview.gold, `${seed}:gold`) * rewardScale));
   const goldBonusPct = await expeditionGoldBonusPercent(tx, expedition.characterId);
   const goldBreakdown = calculateExpeditionGold(rolledGoldBase, goldBonusPct);
   const awardedGold = goldBreakdown.gold;
-  const awardedXp = Math.max(1, Math.floor(rollRange(rewardPreview.xp) * rewardScale));
+  const baseXp = Math.max(1, Math.floor(rollRange(rewardPreview.xp, `${seed}:xp`)));
+  const currentDailyXp = character.xpDailyDate === utcDayKey(now) ? character.xpDailyEarned : 0;
+  const xpGrantCalc = computeXpGrant({
+    source: "expedition",
+    sourceId: expedition.id,
+    characterId: expedition.characterId,
+    baseXp,
+    outcome: battle.victory ? "win" : "loss",
+    playerRating: powerRating(playerStats),
+    opponentRating: enemyPowerRating(battle.enemy),
+    winStreak: battle.victory ? character.winStreak : 0,
+    sameOpponentFightsLast24h: await countRecentSameOpponentFights(
+      tx,
+      expedition.characterId,
+      battle.enemy.name,
+      now,
+    ),
+    dailyXpEarned: currentDailyXp,
+    now,
+  });
+
+  const grantedXp = xpGrantCalc.grantedXp;
+  const progress = addCharacterExperience(character.level, character.xp, grantedXp);
+  const unspentStatPointsAfter = character.unspentStatPoints + progress.statPointsAwarded;
+  const dailyEarnedAfter = currentDailyXp + grantedXp;
+
+  // Claim the idempotency key before any inventory/gold side effects.
+  let grant;
+  try {
+    grant = await tx.xpGrant.create({
+      data: {
+        characterId: expedition.characterId,
+        sourceType: "expedition",
+        sourceId: expedition.id,
+        idempotencyKey: xpGrantCalc.idempotencyKey,
+        formulaVersion: xpGrantCalc.formulaVersion,
+        xpBefore: character.xp,
+        xpAfter: progress.xp,
+        levelBefore: character.level,
+        levelAfter: progress.level,
+        xpGranted: grantedXp,
+        xpToNextAfter: progress.xpToNext,
+        modifiersJson: JSON.stringify(xpGrantCalc.modifiers),
+        metadataJson: JSON.stringify({
+          seed,
+          difficulty,
+          enemy: battle.enemy.name,
+          outcome: battle.victory ? "win" : "loss",
+          baseXp,
+        }),
+      },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      // Throw to roll back the transaction (including the claim lock) if a concurrent resolver won.
+      throw new ExpeditionError("EXPEDITION_ALREADY_RESOLVED", "This expedition has already been resolved.", 409);
+    }
+    throw error;
+  }
+
   const drop = await grantDrop(
     tx,
     expedition.characterId,
@@ -1065,9 +1124,8 @@ async function resolveExpeditionInTransaction(
     expedition.offer.effectiveLevel,
     difficulty,
     rewardPreview,
+    seed,
   );
-  const progress = addCharacterExperience(character.level, character.xp, awardedXp);
-  const unspentStatPointsAfter = character.unspentStatPoints + progress.statPointsAwarded;
   const weapon = inventory.equipment.weapon;
   const player: ExpeditionPlayerSnapshot = {
     name: inventory.character.name,
@@ -1092,7 +1150,8 @@ async function resolveExpeditionInTransaction(
       goldBase: goldBreakdown.base,
       goldBonus: goldBreakdown.bonus,
       goldBonusPct: goldBreakdown.goldGainPct,
-      xp: awardedXp,
+      xp: grantedXp,
+      xpToNext: progress.xpToNext,
       levelBefore: character.level,
       levelAfter: progress.level,
       xpBefore: character.xp,
@@ -1103,20 +1162,88 @@ async function resolveExpeditionInTransaction(
     },
   };
 
+  await tx.combatLog.create({
+    data: {
+      characterId: expedition.characterId,
+      xpGrantId: grant.id,
+      sourceType: "expedition",
+      sourceId: expedition.id,
+      formulaVersion: FORMULA_VERSION,
+      seed,
+      victory: battle.victory,
+      playerSnapshotJson: JSON.stringify({
+        character: inventory.character,
+        totals: totalsFromCharacter(inventory.character),
+        gear: equipmentToGearBonuses(inventory.equipment),
+        weapon: weaponProfileFromEquipment(inventory.equipment),
+        derived: playerStats,
+      }),
+      enemySnapshotJson: JSON.stringify({
+        enemy: battle.enemy,
+        combatant: battle.resultJson.enemy,
+      }),
+      combatLogJson: JSON.stringify(battle.combatLog),
+      resultJson: JSON.stringify(battle.resultJson),
+    },
+  });
+
   await tx.character.update({
     where: { id: expedition.characterId },
     data: {
       gold: { increment: awardedGold },
       level: progress.level,
       xp: progress.xp,
+      xpDailyEarned: dailyEarnedAfter,
+      xpDailyDate: utcDayKey(now),
+      winStreak: battle.victory ? character.winStreak + 1 : 0,
       unspentStatPoints: unspentStatPointsAfter,
     },
   });
   await tx.activeExpedition.update({
     where: { id: expedition.id },
-    data: { resultJson: JSON.stringify(result) },
+    data: {
+      resultJson: JSON.stringify(result),
+      resolvedAt: now,
+      seed,
+      formulaVersion: FORMULA_VERSION,
+    },
   });
   return result;
+}
+
+export function powerRating(stats: DerivedStats): number {
+  return Math.max(1, Math.round((stats.maxHp + stats.attack * 6 + stats.defense * 8) * 0.38));
+}
+
+export function enemyPowerRating(enemy: ExpeditionResult["enemy"]): number {
+  const averageDamage = (enemy.damageMin + enemy.damageMax) / 2;
+  return Math.max(1, Math.round((enemy.hp + averageDamage * 6 + enemy.armor * 8) * 0.38));
+}
+
+async function countRecentSameOpponentFights(
+  tx: Prisma.TransactionClient,
+  characterId: string,
+  opponentName: string,
+  now: Date,
+): Promise<number> {
+  const rows = await tx.xpGrant.findMany({
+    where: {
+      characterId,
+      sourceType: "expedition",
+      createdAt: {
+        gte: new Date(now.getTime() - BALANCE.XP_RULES.sameOpponentWindowHours * 60 * 60 * 1000),
+      },
+    },
+    select: { metadataJson: true },
+  });
+  return rows.filter((row) => {
+    try {
+      const metadata = parseJson<{ enemy?: string }>(row.metadataJson ?? "{}");
+      return metadata.enemy === opponentName;
+    } catch {
+      return false;
+    }
+  }).length;
 }
 
 async function readQueueState(

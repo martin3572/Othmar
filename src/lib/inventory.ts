@@ -1,10 +1,11 @@
-import type { Prisma } from "@prisma/client";
+﻿import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CharacterStatsDTO, EquipSlotId, EquipmentDTO, InventoryItemDTO, ItemSlotType } from "@/lib/items";
 import { compatibleSlots, isEquipSlotId } from "@/lib/items";
 import { slotTypeForItem } from "@/lib/item-schema";
 import { bonusesFromItem, itemRelationsInclude, tooltipFromItem } from "@/lib/item-bonuses";
 import type { AppearanceValues } from "@/lib/appearance";
+import { xpToNextLevel, normalizeAllocation, unspentPoints } from "@/lib/game";
 
 const inventoryInclude = {
   item: { include: itemRelationsInclude },
@@ -38,7 +39,6 @@ export async function getInventory(characterId: string): Promise<InventoryPayloa
     include: { inventoryItems: { include: inventoryInclude } },
   });
 
-  // Backfill starter axe for existing characters who have no items at all.
   if (character.inventoryItems.length === 0) {
     const axe = await prisma.item.findUnique({ where: { slug: "basic-battle-axe" } });
     if (axe) {
@@ -49,27 +49,39 @@ export async function getInventory(characterId: string): Promise<InventoryPayloa
 
   const equipment: EquipmentDTO = {};
   const inventory: InventoryItemDTO[] = [];
-
   for (const row of character.inventoryItems) {
     const dto = toDTO(row);
     const slot = row.equippedSlot?.slot;
-    if (slot && isEquipSlotId(slot)) {
-      equipment[slot] = dto;
-    } else {
-      inventory.push(dto);
-    }
+    if (slot && isEquipSlotId(slot)) equipment[slot] = dto;
+    else inventory.push(dto);
   }
+
+  const alloc = normalizeAllocation({
+    strength: character.strengthAlloc,
+    agility: character.agilityAlloc,
+    intelligence: character.intelligenceAlloc,
+    endurance: character.enduranceAlloc,
+    luck: character.luckAlloc,
+  });
 
   return {
     character: {
       name: character.name,
       race: character.race,
       level: character.level,
+      xp: character.xp,
+      xpToNext: xpToNextLevel(character.level, character.xp),
       strength: character.strength,
       agility: character.agility,
       intelligence: character.intelligence,
       endurance: character.endurance,
       luck: character.luck,
+      strengthAlloc: alloc.strength,
+      agilityAlloc: alloc.agility,
+      intelligenceAlloc: alloc.intelligence,
+      enduranceAlloc: alloc.endurance,
+      luckAlloc: alloc.luck,
+      unspentStatPoints: unspentPoints(character.level, alloc),
       appearance: {
         headShape: character.headShape,
         eyeColor: character.eyeColor,
@@ -89,8 +101,6 @@ export async function getInventory(characterId: string): Promise<InventoryPayloa
 
 export function firstFreeCompatibleSlot(equipment: EquipmentDTO, itemSlotType: string): EquipSlotId | null {
   const slots = compatibleSlots(itemSlotType);
-  for (const slot of slots) {
-    if (!equipment[slot]) return slot;
-  }
-  return slots[0] ?? null; // fallback to first compatible (will swap)
+  for (const slot of slots) if (!equipment[slot]) return slot;
+  return slots[0] ?? null;
 }

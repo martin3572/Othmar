@@ -1,0 +1,294 @@
+[
+  {
+    "id_key": "WPN001_BASIC_SWORD",
+    "name": "Basic Sword",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword_basic.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 5,
+    "prefix_bonus": null,
+    "primary_bonus": {
+      "attackBonus": 2,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "2"
+      }
+    ],
+    "rarity": "common"
+  },
+  {
+    "id_key": "WPN002_SPEED_SWORD",
+    "name": "Speed Sword of Speed",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword_speed.png",
+    "required_level": 5,
+    "tier": 2,
+    "base_damage": 8,
+    "prefix_bonus": "Speed",
+    "primary_bonus": {
+      "attackBonus": 0,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 1,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Mana",
+        "value": "1"
+      }
+    ],
+    "rarity": "uncommon"
+  },
+  {
+    "id_key": "WPN003_PIERCING_SWORD",
+    "name": "Piercing Basic Sword",
+    "weapon_type": "sword",
+    "asset_path": "/assets/weapons/sword_piercing.png",
+    "required_level": 10,
+    "tier": 3,
+    "base_damage": 15,
+    "prefix_bonus": "Piercing",
+    "primary_bonus": {
+      "attackBonus": 4,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 1
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "4"
+      },
+      {
+        "label": "Crit Chance",
+        "value": "1"
+      }
+    ],
+    "rarity": "rare"
+  },
+  {
+    "id_key": "WPN004_HEALTH_AXE",
+    "name": "Health Axe of Health",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe_health.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 6,
+    "prefix_bonus": "Health",
+    "primary_bonus": {
+      "attackBonus": 0,
+      "defenseBonus": 2,
+      "hpBonus": 3,
+      "manaBonus": 0,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Defense",
+        "value": "2"
+      },
+      {
+        "label": "Health",
+        "value": "3"
+      }
+    ],
+    "rarity": "common"
+  },
+  {
+    "id_key": "WPN005_CRIMBERS_AXE",
+    "name": "Cinderwall Axe of Cinders",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe_cinders.png",
+    "required_level": 15,
+    "tier": 3,
+    "base_damage": 20,
+    "prefix_bonus": "Cinders",
+    "primary_bonus": {
+      "attackBonus": 5,
+      "defenseBonus": 1,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "5"
+      },
+      {
+        "label": "Defense",
+        "value": "1"
+      }
+    ],
+    "rarity": "epic"
+  },
+  {
+    "id_key": "WPN006_BASIC_BOW",
+    "name": "Basic Bow",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow_basic.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 4,
+    "prefix_bonus": null,
+    "primary_bonus": {
+      "attackBonus": 1,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "1"
+      }
+    ],
+    "rarity": "common"
+  },
+  {
+    "id_key": "WPN007_FOCUS_STAFF",
+    "name": "Focus Staff of Focus",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff_focus.png",
+    "required_level": 15,
+    "tier": 3,
+    "base_damage": 10,
+    "prefix_bonus": "Focus",
+    "primary_bonus": {
+      "attackBonus": 0,
+      "defenseBonus": 1,
+      "hpBonus": 0,
+      "manaBonus": 2,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Defense",
+        "value": "1"
+      },
+      {
+        "label": "Mana",
+        "value": "2"
+      }
+    ],
+    "rarity": "rare"
+  },
+  {
+    "id_key": "WPN008_PIERCING_BOW",
+    "name": "Piercing Bow of Speed",
+    "weapon_type": "bow",
+    "asset_path": "/assets/weapons/bow_piercing.png",
+    "required_level": 12,
+    "tier": 3,
+    "base_damage": 18,
+    "prefix_bonus": "Piercing",
+    "primary_bonus": {
+      "attackBonus": 5,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 1
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "5"
+      },
+      {
+        "label": "Crit Chance",
+        "value": "1"
+      }
+    ],
+    "rarity": "epic"
+  },
+  {
+    "id_key": "WPN009_BASIC_AXE",
+    "name": "Basic Axe",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe_basic.png",
+    "required_level": 1,
+    "tier": 1,
+    "base_damage": 4,
+    "prefix_bonus": null,
+    "primary_bonus": {
+      "attackBonus": 1,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "1"
+      }
+    ],
+    "rarity": "common"
+  },
+  {
+    "id_key": "WPN010_FOCUS_STAFF",
+    "name": "Focus Staff of Focus",
+    "weapon_type": "staff",
+    "asset_path": "/assets/weapons/staff_focus.png",
+    "required_level": 15,
+    "tier": 3,
+    "base_damage": 10,
+    "prefix_bonus": "Focus",
+    "primary_bonus": {
+      "attackBonus": 0,
+      "defenseBonus": 1,
+      "hpBonus": 0,
+      "manaBonus": 2,
+      "critBonus": 0
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Defense",
+        "value": "1"
+      },
+      {
+        "label": "Mana",
+        "value": "2"
+      }
+    ],
+    "rarity": "rare"
+  },
+  {
+    "id_key": "WPN011_PIERCING_AXE",
+    "name": "Piercing Axe of Cinders",
+    "weapon_type": "axe",
+    "asset_path": "/assets/weapons/axe_piercing.png",
+    "required_level": 18,
+    "tier": 4,
+    "base_damage": 25,
+    "prefix_bonus": "Piercing",
+    "primary_bonus": {
+      "attackBonus": 6,
+      "defenseBonus": 0,
+      "hpBonus": 0,
+      "manaBonus": 0,
+      "critBonus": 1
+    },
+    "secondary_bonuses": [
+      {
+        "label": "Attack",
+        "value": "6"
+      },
+      {
+        "label": "Crit Chance",
+        "value": "1"
+      }
+    ],
+    "rarity": "legendary"
+  }
+]

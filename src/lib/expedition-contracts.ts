@@ -115,6 +115,7 @@ export type ExpeditionResult = {
     goldBonus?: number;
     goldBonusPct?: number;
     xp: number;
+    xpToNext?: number | null;
     levelBefore?: number;
     levelAfter?: number;
     xpBefore?: number;

@@ -1,8 +1,7 @@
-import type { Prisma } from "@prisma/client";
+﻿import type { Prisma } from "@prisma/client";
 import type { ItemBonus, ItemTooltipDTO } from "@/lib/items";
 import { previewTooltip } from "@/lib/item-preview";
 
-/** Relations needed by both the inventory and the tooltip mapper. */
 export const itemRelationsInclude = {
   weaponStats: true,
   armorStats: true,
@@ -26,29 +25,32 @@ export function flatEquippedModifierValue(
     .reduce((sum, modifier) => sum + modifier.value, 0);
 }
 
-/** Maps the normalized item definition onto the legacy derived-stat bonus shape. */
+function normalizedWeaponCrit(critChance: number): number {
+  if (!Number.isFinite(critChance) || critChance <= 0) return 0;
+  // legacy values in DB may be 0-100; engine expects 0..0.25 contribution from weapon
+  return critChance > 1 ? critChance / 100 : critChance;
+}
+
 export function bonusesFromItem(item: ItemWithRelations): ItemBonus {
-  const weaponAttack = item.weaponStats
-    ? Math.round((item.weaponStats.damageMin + item.weaponStats.damageMax) / 4)
-    : 0;
-  const armorDefense =
-    (item.armorStats?.armor ?? 0) + (item.offHandStats?.armor ?? 0) + (item.offHandStats?.blockValue ?? 0) / 4;
+  const weaponDamageMin = item.weaponStats?.damageMin ?? 0;
+  const weaponDamageMax = item.weaponStats?.damageMax ?? 0;
+  const armor = item.armorStats?.armor ?? 0;
+  const offHandArmor = item.offHandStats?.armor ?? 0;
+  const armorEvasion = item.armorStats?.evasionChance ?? 0;
+  const weaponCrit = normalizedWeaponCrit(item.weaponStats?.critChance ?? 0);
 
   return {
-    attackBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["attack", "attackBonus"]) + weaponAttack),
-    defenseBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["defense", "defenseBonus"]) + armorDefense),
+    attackBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["attack", "attackBonus", "strength"])),
+    defenseBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["defense", "defenseBonus"]) + armor + offHandArmor),
     hpBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["hp", "hpBonus", "health"])),
     manaBonus: Math.round(flatEquippedModifierValue(item.modifiers, ["mana", "manaBonus"])),
-    critBonus:
-      flatEquippedModifierValue(item.modifiers, ["crit", "critBonus", "additional_crit_chance"]) +
-      (item.weaponStats?.critChance ?? 0),
-    evasionBonus:
-      flatEquippedModifierValue(item.modifiers, ["evasion", "evasionChance", "evadeChance"]) +
-      (item.armorStats?.evasionChance ?? 0),
+    critBonus: Math.round((flatEquippedModifierValue(item.modifiers, ["crit", "critBonus", "luck"]) + weaponCrit * 100) * 10) / 10,
+    evasionBonus: Math.round((flatEquippedModifierValue(item.modifiers, ["evasion", "evasionBonus", "agility"]) + armorEvasion) * 10) / 10,
+    flatDamageMin: weaponDamageMin || undefined,
+    flatDamageMax: weaponDamageMax || undefined,
   };
 }
 
-/** Single mapper used by the in-game hover tooltip and the admin live preview. */
 export function tooltipFromItem(item: ItemWithRelations): ItemTooltipDTO {
   return previewTooltip({
     rarity: item.rarity,

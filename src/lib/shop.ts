@@ -96,18 +96,28 @@ async function assertShopAccess(tx: Prisma.TransactionClient, characterId: strin
   return character;
 }
 
-async function getCatalog(tx: Prisma.TransactionClient): Promise<CatalogItem[]> {
+function isWithinShopLevelWindow(itemLevel: number, characterLevel: number): boolean {
+  return Math.abs(itemLevel - characterLevel) <= 2;
+}
+
+async function getCatalog(tx: Prisma.TransactionClient, characterLevel: number): Promise<CatalogItem[]> {
   const items = await tx.item.findMany({
     where: { category: "weapon", status: "published" },
     include: shopCatalogInclude,
-    orderBy: { slug: "asc" },
+    orderBy: [{ requiredLevel: "asc" }, { slug: "asc" }],
   });
-  return items.filter((item) => item.weaponStats !== null);
+  return items.filter(
+    (item) => item.weaponStats !== null && isWithinShopLevelWindow(item.requiredLevel, characterLevel),
+  );
 }
 
-function stockRowsForCatalog(catalog: CatalogItem[]) {
+function stockRowsForCatalog(catalog: CatalogItem[], characterLevel: number) {
   if (catalog.length === 0) {
-    throw new ShopError("SHOP_CATALOG_EMPTY", "The Rusty Anvil has no published weapons to stock.", 409);
+    throw new ShopError(
+      "SHOP_CATALOG_EMPTY",
+      `The Rusty Anvil has no weapons near level ${characterLevel} right now.`,
+      409,
+    );
   }
 
   const shuffled = [...catalog];
@@ -147,6 +157,7 @@ async function replaceStock(
   tx: Prisma.TransactionClient,
   now: Date,
   onlyIfDue: boolean,
+  characterLevel: number,
 ): Promise<void> {
   const vendor = await tx.vendor.findUnique({
     where: { id: RUSTY_ANVIL_VENDOR_ID },
@@ -157,8 +168,8 @@ async function replaceStock(
   }
   if (onlyIfDue && vendor.nextRestockAt && vendor.nextRestockAt > now) return;
 
-  const catalog = await getCatalog(tx);
-  const rows = stockRowsForCatalog(catalog);
+  const catalog = await getCatalog(tx, characterLevel);
+  const rows = stockRowsForCatalog(catalog, characterLevel);
   const nextRestockAt = new Date(now.getTime() + SHOP_RESTOCK_INTERVAL_SECONDS * 1000);
 
   if (onlyIfDue) {
@@ -206,9 +217,7 @@ export async function getRustyAnvilShopData(characterId: string): Promise<RustyA
   const now = new Date();
   const { character, vendor, nextRestockAt } = await prisma.$transaction(async (tx) => {
     const character = await assertShopAccess(tx, characterId);
-    await replaceStock(tx, now, true);
-
-    const vendor = await tx.vendor.findUnique({
+    let vendor = await tx.vendor.findUnique({
       where: { id: RUSTY_ANVIL_VENDOR_ID },
       include: {
         stockEntries: {
@@ -217,6 +226,24 @@ export async function getRustyAnvilShopData(characterId: string): Promise<RustyA
         },
       },
     });
+
+    const hasInWindowStock =
+      vendor?.stockEntries.some((entry) => isWithinShopLevelWindow(entry.item.requiredLevel, character.level)) ??
+      false;
+
+    if (!vendor || !vendor.nextRestockAt || vendor.nextRestockAt <= now || !hasInWindowStock) {
+      await replaceStock(tx, now, vendor?.nextRestockAt ? vendor.nextRestockAt <= now : false, character.level);
+      vendor = await tx.vendor.findUnique({
+        where: { id: RUSTY_ANVIL_VENDOR_ID },
+        include: {
+          stockEntries: {
+            include: shopStockInclude,
+            orderBy: { slot: "asc" },
+          },
+        },
+      });
+    }
+
     const nextRestockAt = vendor?.nextRestockAt;
     if (!vendor || !nextRestockAt) {
       throw new ShopError("SHOP_RESTOCK_UNAVAILABLE", "The Rusty Anvil restock time is unavailable.", 503);
@@ -253,7 +280,7 @@ export async function buyRustyAnvilItem(characterId: string, slot: number) {
   const purchased = await prisma.$transaction(async (tx) => {
     const character = await assertShopAccess(tx, characterId);
     const now = new Date();
-    await replaceStock(tx, now, true);
+    await replaceStock(tx, now, true, character.level);
 
     const stock = await tx.vendorStock.findUnique({
       where: { vendorId_slot: { vendorId: RUSTY_ANVIL_VENDOR_ID, slot } },
@@ -328,7 +355,7 @@ export async function restoreRustyAnvilStock(characterId: string) {
       throw new ShopError("INSUFFICIENT_ASH_SEALS", "You do not have enough Ash Seals.", 409);
     }
 
-    await replaceStock(tx, new Date(), false);
+    await replaceStock(tx, new Date(), false, character.level);
     const balanceUpdate = await tx.character.updateMany({
       where: { id: characterId, ashSeals: { gte: RUSTY_ANVIL_RESTOCK_COST } },
       data: { ashSeals: { decrement: RUSTY_ANVIL_RESTOCK_COST } },

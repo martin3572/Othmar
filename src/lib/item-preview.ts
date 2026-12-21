@@ -1,4 +1,4 @@
-import type { ItemTooltipDTO, ItemTooltipStat } from "@/lib/items";
+﻿import type { ItemTooltipDTO, ItemTooltipStat } from "@/lib/items";
 import { RARITY_TIERS } from "@/lib/item-schema";
 
 export type TooltipSource = {
@@ -17,7 +17,7 @@ export type TooltipSource = {
     damageMin: number;
     damageMax: number;
     damageType: string;
-    attackSpeed: number;
+    attackSpeed?: number; // deprecated, ignored
     critChance: number;
   } | null;
   armorStats?: {
@@ -49,15 +49,9 @@ export type TooltipSource = {
 const EMPTY_STAT: ItemTooltipStat = { label: "—", value: "—" };
 
 function titleCase(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  return value.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
 }
-
-function text(value?: string | null): string | null {
-  return value?.trim() ? titleCase(value) : null;
-}
-
+function text(value?: string | null): string | null { return value?.trim() ? titleCase(value) : null; }
 function durationLabel(seconds: number | null): string {
   if (seconds === null) return "—";
   if (seconds === 0) return "Run";
@@ -65,7 +59,6 @@ function durationLabel(seconds: number | null): string {
   if (seconds % 60 === 0) return `${seconds / 60}m`;
   return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
-
 function itemTypeLabel(item: TooltipSource): string {
   const type = text(item.type);
   const subcategory = text(item.subcategory);
@@ -75,17 +68,15 @@ function itemTypeLabel(item: TooltipSource): string {
   const category = text(item.category) ?? "Item";
   return type ? `${type} ${category}` : category;
 }
-
 function statWindows(item: TooltipSource): [ItemTooltipStat, ItemTooltipStat, ItemTooltipStat] {
   if (item.weaponStats) {
     const s = item.weaponStats;
     return [
       { label: "Damage", value: `${s.damageMin} - ${s.damageMax} ${titleCase(s.damageType)}` },
-      { label: "Speed", value: `${Number(s.attackSpeed).toFixed(2)}/s` },
       { label: "Crit", value: `${s.critChance}%` },
+      { label: "Type", value: titleCase(s.damageType) },
     ];
   }
-
   if (item.armorStats) {
     const s = item.armorStats;
     return [
@@ -94,7 +85,6 @@ function statWindows(item: TooltipSource): [ItemTooltipStat, ItemTooltipStat, It
       { label: "Evasion", value: `${s.evasionChance}%` },
     ];
   }
-
   if (item.offHandStats) {
     const s = item.offHandStats;
     return [
@@ -103,7 +93,6 @@ function statWindows(item: TooltipSource): [ItemTooltipStat, ItemTooltipStat, It
       { label: "Ward", value: `${s.ward}` },
     ];
   }
-
   if (item.special) {
     const s = item.special;
     return [
@@ -112,27 +101,20 @@ function statWindows(item: TooltipSource): [ItemTooltipStat, ItemTooltipStat, It
       { label: "Duration", value: durationLabel(s.durationSec) },
     ];
   }
-
   return [{ ...EMPTY_STAT }, { ...EMPTY_STAT }, { ...EMPTY_STAT }];
 }
 
-/** Pure tooltip mapper shared by the in-game hover card and the admin live preview. */
 export function previewTooltip(item: TooltipSource): ItemTooltipDTO {
   const [primaryStat, secondaryStat, tertiaryStat] = statWindows(item);
   const lines: string[] = [];
   const perks: { name: string; description: string }[] = [];
 
-  if (item.offHandStats?.blockValue) {
-    lines.push(`${item.offHandStats.blockValue} block value`);
-  }
-
+  if (item.offHandStats?.blockValue) lines.push(`${item.offHandStats.blockValue} block value`);
   if (item.special) {
     const s = item.special;
     lines.push(s.isConsumable ? "Consumable on use" : "Persistent expedition item");
     lines.push(`Target: ${text(s.targetScope) ?? "Self"}`);
-    if (s.durationSec !== null) {
-      lines.push(s.durationSec === 0 ? "Lasts the whole expedition" : `${durationLabel(s.durationSec)} duration`);
-    }
+    if (s.durationSec !== null) lines.push(s.durationSec === 0 ? "Lasts the whole expedition" : `${durationLabel(s.durationSec)} duration`);
   }
 
   for (const mod of item.modifiers ?? []) {
@@ -140,16 +122,10 @@ export function previewTooltip(item: TooltipSource): ItemTooltipDTO {
     const suffix = mod.valueType === "percent_add" ? "%" : mod.valueType === "percent_mult" ? "x" : "";
     const scope = text(mod.scope) ?? "Equipped";
     lines.push(`${sign}${mod.value}${suffix} ${titleCase(mod.statKey)} (${scope})`);
-    if (mod.perkName?.trim()) {
-      perks.push({
-        name: mod.perkName.trim(),
-        description: mod.perkDescription?.trim() || titleCase(mod.statKey),
-      });
-    }
+    if (mod.perkName?.trim()) perks.push({ name: mod.perkName.trim(), description: mod.perkDescription?.trim() || titleCase(mod.statKey) });
   }
 
   const tier = RARITY_TIERS[item.rarity as keyof typeof RARITY_TIERS] ?? RARITY_TIERS.basic;
-
   return {
     rarity: item.rarity,
     tier: tier.label,
@@ -162,7 +138,7 @@ export function previewTooltip(item: TooltipSource): ItemTooltipDTO {
     buyPriceMinor: item.buyPriceMinor ?? 0,
     sellPriceMinor: item.sellPriceMinor ?? 0,
     flavorText: item.flavorText ?? null,
-    requirement: `Required level ${item.requiredLevel} · ${item.inventorySlots} slot${item.inventorySlots === 1 ? "" : "s"}`,
+    requirement: `Required level ${item.requiredLevel} • ${item.inventorySlots} slot${item.inventorySlots === 1 ? "" : "s"}`,
     primaryStat,
     secondaryStat,
     tertiaryStat,

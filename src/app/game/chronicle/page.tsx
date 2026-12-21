@@ -1,6 +1,6 @@
-import { requireCharacter } from "@/lib/auth";
+﻿import { requireCharacter } from "@/lib/auth";
 import { Panel } from "@/components/ui/Panel";
-import { getChronicle } from "@/lib/game";
+import { getChronicle } from "@/lib/character-overview";
 import { GamePageFrame } from "@/components/game/GamePageFrame";
 
 export default async function ChroniclePage() {

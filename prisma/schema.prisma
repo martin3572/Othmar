@@ -36,6 +36,9 @@ model Character {
   scars             String                 @default("none")
   level             Int                    @default(1)
   xp                Int                    @default(0)
+  xpDailyEarned     Int                    @default(0)
+  xpDailyDate       String?
+  winStreak         Int                    @default(0)
   unspentStatPoints Int                    @default(0)
   gold              Int                    @default(100)
   ashSeals          Int                    @default(100)
@@ -45,6 +48,11 @@ model Character {
   intelligence      Int                    @default(10)
   endurance         Int                    @default(10)
   luck              Int                    @default(10)
+  strengthAlloc     Int                    @default(0)
+  agilityAlloc      Int                    @default(0)
+  intelligenceAlloc Int                    @default(0)
+  enduranceAlloc    Int                    @default(0)
+  luckAlloc         Int                    @default(0)
   createdAt         DateTime               @default(now())
   loreEntries       CharacterLore[]
   inventoryItems    InventoryItem[]
@@ -52,6 +60,8 @@ model Character {
   expeditionOffers  ExpeditionOffer[]
   expeditions       ActiveExpedition[]
   expeditionQueue   ExpeditionQueueEntry[]
+  xpGrants          XpGrant[]
+  combatLogs        CombatLog[]
 }
 
 model LocationQuestConfig {
@@ -115,6 +125,8 @@ model CharacterLore {
 model Item {
   id             String   @id @default(cuid())
   slug           String   @unique
+  idKey          String?
+  variantKey     String?
   name           String
   flavorText     String?
   category       String
@@ -169,7 +181,8 @@ model WeaponStats {
   damageMin   Int
   damageMax   Int
   damageType  String
-  attackSpeed Float
+  /// Deprecated DB-only column. Kept for existing data; combat never reads it.
+  attackSpeed Float  @default(1)
   critChance  Float  @default(0)
   item        Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }
@@ -368,6 +381,9 @@ model ActiveExpedition {
   rewardPreviewJson    String
   resultJson           String?
   resultAcknowledgedAt DateTime?
+  resolvedAt           DateTime?
+  seed                 String?
+  formulaVersion       String?
   openCharacterId      String?         @unique
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
@@ -378,4 +394,47 @@ model ActiveExpedition {
   @@index([characterId, status, resultAcknowledgedAt])
   @@index([endsAt, status])
   @@map("active_expeditions")
+}
+
+model XpGrant {
+  id             String   @id @default(cuid())
+  characterId    String
+  sourceType     String
+  sourceId       String
+  idempotencyKey String   @unique
+  formulaVersion String
+  xpBefore       Int
+  xpAfter        Int
+  levelBefore    Int
+  levelAfter     Int
+  xpGranted      Int
+  xpToNextAfter  Int?
+  modifiersJson  String
+  metadataJson   String?
+  createdAt      DateTime @default(now())
+  character      Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  combatLogs     CombatLog[]
+
+  @@index([characterId, sourceType, createdAt])
+  @@index([characterId, sourceType, sourceId])
+}
+
+model CombatLog {
+  id                 String    @id @default(cuid())
+  characterId        String
+  xpGrantId          String?
+  sourceType         String
+  sourceId           String
+  formulaVersion     String
+  seed               String
+  victory            Boolean
+  playerSnapshotJson String
+  enemySnapshotJson  String
+  combatLogJson      String
+  resultJson         String
+  createdAt          DateTime  @default(now())
+  character          Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  xpGrant            XpGrant?  @relation(fields: [xpGrantId], references: [id], onDelete: SetNull)
+
+  @@index([characterId, sourceType, createdAt])
 }

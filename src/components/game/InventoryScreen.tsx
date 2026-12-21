@@ -416,13 +416,13 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
 
           <div className="my-3 h-px bg-gradient-to-r from-transparent via-[#a8895a]/65 to-transparent" />
 
-          <div className="grid gap-2 sm:grid-cols-3">
-            <StatRow label="Attack" value={stats.attack} accent="#e6c87a" />
+          <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+            <StatRow label="Attack" value={`${stats.attackMin}-${stats.attackMax}`} accent="#e6c87a" />
             <StatRow label="Defense" value={stats.defense} accent="#9db7d4" />
-            <StatRow label="Health" value={stats.maxHp} accent="#c96a5a" suffix=" HP" />
-            <StatRow label="Mana" value={stats.maxMana} accent="#7aa8d8" suffix=" MP" />
-            <StatRow label="Crit Chance" value={stats.critChance} accent="#d6b07a" suffix="%" />
-            <StatRow label="Speed" value={Math.floor(character.agility * 1.5 + character.luck * 0.3)} accent="#9cc48a" />
+            <StatRow label="Health" value={stats.maxHp} accent="#c96a5a" suffix="HP" />
+            <StatRow label="Mana" value={stats.maxMana} accent="#7aa8d8" suffix="MP" />
+            <StatRow label="Crit Chance" value={`${stats.critChance}%`} accent="#d6b07a" />
+            <StatRow label="Evasion" value={`${stats.evasionChance}%`} accent="#9cc48a" />
           </div>
 
           <div className="my-3 h-px bg-gradient-to-r from-transparent via-[#a8895a]/65 to-transparent" />
@@ -533,15 +533,15 @@ export function InventoryScreen({ initialCharacter, initialEquipment, initialInv
   );
 }
 
-function StatRow({ label, value, accent, suffix = "" }: { label: string; value: number; accent: string; suffix?: string }) {
+function StatRow({ label, value, accent, suffix = "" }: { label: string; value: number | string; accent: string; suffix?: string }) {
   return (
-    <div className="flex items-center justify-between rounded-sm border border-[#5c4d38]/70 bg-[#0b0d12]/75 px-3 py-2 shadow-[inset_0_1px_0_rgba(236,210,157,0.05)]">
-      <p className="font-[family-name:var(--font-display)] text-[10px] uppercase tracking-[0.18em] text-[#8d7f6a]">
+    <div className="min-w-0 rounded-sm border border-[#5c4d38]/70 bg-[#0b0d12]/75 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(236,210,157,0.05)]">
+      <p className="font-[family-name:var(--font-display)] text-[9px] uppercase tracking-[0.16em] text-[#8d7f6a]">
         {label}
       </p>
-      <p className="text-lg font-semibold" style={{ color: accent }}>
+      <p className="mt-1 font-[family-name:var(--font-display)] text-base font-semibold leading-tight tracking-[0.04em] [overflow-wrap:anywhere]" style={{ color: accent }}>
         {value}
-        {suffix ? <span className="ml-1 text-[11px] font-normal text-[#a89b88]">{suffix}</span> : null}
+        {suffix ? <span className="ml-1 text-[10px] font-medium tracking-[0.08em] text-[#a89b88]">{suffix}</span> : null}
       </p>
     </div>
   );
